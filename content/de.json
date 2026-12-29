@@ -1,0 +1,28 @@
+{
+ "dir": "ltr", "name": "Deutsch", "path": "de/",
+ "title": "KARMEX, Kfz-Ersatzteile in Algerien",
+ "meta": "KARMEX liefert Wellendichtringe, Wälzlager, Riemen, Schläuche und Filter an Fachkunden in Algerien. Preise auf Anfrage per WhatsApp.",
+ "skip": "Zum Inhalt", "langs": "Sprache",
+ "nav": {"products": "Produkte", "quote": "Preisanfrage", "company": "KARMEX", "contact": "Kontakt"},
+ "h1": "Kfz-Ersatzteile für Fachkunden in Algerien",
+ "lead": "KARMEX vertreibt Wellendichtringe, Wälzlager, Riemen, Schläuche und Filter europäischer und asiatischer Hersteller. Schicken Sie uns Teilenummer oder Maße, wir nennen Ihnen den Preis.",
+ "cta1": "Preis anfragen", "cta2": "Produkte ansehen",
+ "draw": {"title": "Maße Ihres Wellendichtrings", "d": "Welle d", "D": "Gehäuse D", "b": "Breite b", "go": "Preis für dieses Maß anfragen", "err": "Das Gehäusemaß D muss größer sein als die Welle d, und alle Maße größer als null.", "alt": "Zeichnung eines Wellendichtrings, Vorderansicht und Schnitt"},
+ "ph": "Fünf Produktgruppen", "pl": "So lesen Sie eine Teilenummer, und das brauchen wir je Produktgruppe von Ihnen.",
+ "ask": "Preis anfragen",
+ "products": {
+  "seal": {"n": "Wellendichtringe", "t": "Abdichtung drehender Wellen: Motor, Getriebe, Achse, Rad. Die drei Maße stehen meist auf dem Dichtring.", "s": ["Welle, mm", "Gehäuse, mm", "Breite, mm"]},
+  "bearing": {"n": "Wälzlager", "t": "Schicken Sie uns die Nummer auf dem Lagerring, mit Nachsetzzeichen.", "s": ["Baureihe", "Bohrung 20 mm", "Beidseitig abgedichtet"]},
+  "belt": {"n": "Riemen", "t": "Keilrippen- und Zahnriemen. Die Nummer steht auf dem Riemenrücken.", "s": ["Rippen", "Profil", "Länge, mm"]},
+  "hose": {"n": "Schläuche", "t": "Kühlung, Luft und Kraftstoff. Bei Formschläuchen bitte ein Foto des alten Teils mitschicken.", "s": ["Innendurchmesser, mm", "Länge, mm"]},
+  "filter": {"n": "Filter", "t": "Öl, Luft, Innenraum und Kraftstoff. Schicken Sie uns die Nummer des alten Filters oder Fahrzeug und Motor.", "s": []}
+ },
+ "filterlist": ["Öl", "Luft", "Innenraum", "Kraftstoff"],
+ "qh": "Preis anfragen", "ql": "Tragen Sie ein, was Sie wissen. Die Nachricht entsteht automatisch, Sie müssen sie nur noch senden.",
+ "steps": ["Sie schicken Teilenummer und Menge.", "Wir bestätigen Preis, Verfügbarkeit und Lieferzeit.", "Sie geben frei, und wir stimmen die Lieferung ab."],
+ "f": {"family": "Produktgruppe", "ref": "Teilenummer oder Maße", "refph": "Z. B. 35x52x7 oder 6204-2RS", "qty": "Menge", "who": "Name oder Firma", "city": "Ort", "prev": "Ihre Nachricht", "wa": "Per WhatsApp senden", "mail": "Per E-Mail senden"},
+ "msg": {"hi": "Guten Tag KARMEX, ich bitte um einen Preis für:", "sub": "Preisanfrage"},
+ "ch": "Ein Händler, mehrere Quellen", "cp": ["KARMEX ist ein Kfz-Teilehändler mit Sitz in El Eulma in der algerischen Provinz Sétif. Wir beliefern Geschäftskunden.", "Wir vergleichen europäische und asiatische Hersteller und nennen Preis, Menge und Lieferbedingungen klar."],
+ "sh": "Sie sind Hersteller?", "sp": "Wir bauen unser Lieferantennetz für den algerischen Markt aus. Schicken Sie uns Katalog, Konditionen und Mindestbestellmenge.", "sb": "KARMEX schreiben", "ssub": "Lieferantenangebot",
+ "oh": "Kontakt", "dz": "Algerien", "de": "Deutschland", "mail": "E-Mail", "addr": "Adresse", "addrv": "El Eulma, Sétif, Algerien"
+}
