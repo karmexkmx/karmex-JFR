@@ -30,10 +30,12 @@ def icon(k):
         return f'<path d="M{x1} {90 - r}H{x2}A{r * .74:.1f} {r} 0 0 1 {x2} {90 + r}H{x1}Z" fill="{f}"/>'
     if k == "seal":
         g = body(104, 138, 74, M) + el(104, 74, S) + el(104, 66, B) + el(104, 53, G)
-        g += el(104, 48, "none", f'stroke="{W}" stroke-width="4" stroke-dasharray="4 3"') + el(104, 43, B) + el(104, 36, G) + el(110, 33, W)
+        g += el(104, 48, "none", f'stroke="{W}" stroke-width="4" stroke-dasharray="4 3"') + el(104, 43, B) + el(104, 36, G)
+        g += f'<g transform="translate(106 90) scale(.74 1)"><circle r="34" fill="{S}"/><g class="spin"><circle r="9" fill="{M}"/><path d="M-6 -34h12v11h-12zM-6 34h12v-5h-12z" fill="{G}"/></g></g>'
     elif k == "bearing":
         g = body(98, 146, 74, M) + el(98, 74, S) + el(98, 61, G)
-        g += "".join(f'<ellipse cx="{98 + 37 * math.cos(i * math.tau / 9):.1f}" cy="{90 + 50 * math.sin(i * math.tau / 9):.1f}" rx="8.5" ry="11" fill="{W}"/>' for i in range(9))
+        balls = "".join(f'<circle cx="{50 * math.cos(i * math.tau / 9):.1f}" cy="{50 * math.sin(i * math.tau / 9):.1f}" r="11" fill="{W}"/>' for i in range(9))
+        g += f'<g transform="translate(98 90) scale(.74 1)"><g class="spin slow">{balls}</g></g>'
         g += el(98, 50, "none", f'stroke="{B}" stroke-width="5"') + el(98, 40, S) + el(98, 28, M) + el(106, 26, W)
     elif k == "belt":
         def loop(r1, r2, f):
@@ -42,9 +44,10 @@ def icon(k):
             p = lambda x, r, s: f"{x + r * math.cos(a):.1f} {y + s * r * math.sin(a):.1f}"
             return f'<path d="M{p(x1, r1, -1)}L{p(x2, r2, -1)}A{r2} {r2} 0 0 1 {p(x2, r2, 1)}L{p(x1, r1, 1)}A{r1} {r1} 0 1 1 {p(x1, r1, -1)}Z" {f}/>'
         c = lambda x, r, f: f'<circle cx="{x}" cy="90" r="{r}" fill="{f}"/>'
-        g = loop(66, 46, f'fill="{G}"') + loop(61, 41, f'fill="none" stroke="{B}" stroke-width="4"') + loop(54, 34, f'fill="{W}"')
+        g = loop(66, 46, f'fill="{G}"') + loop(61, 41, f'class="run" pathLength="100" fill="none" stroke="{B}" stroke-width="5" stroke-dasharray="7 3"') + loop(54, 34, f'fill="{W}"')
         g += c(78, 53, S) + c(78, 40, M) + c(78, 16, G) + c(78, 7, W) + c(180, 33, S) + c(180, 23, M) + c(180, 9, G)
-        g += "".join(f'<circle cx="{78 + 28 * math.cos(i * math.tau / 5):.1f}" cy="{90 + 28 * math.sin(i * math.tau / 5):.1f}" r="6" fill="{W}"/>' for i in range(5))
+        holes = lambda n, r, q: "".join(f'<circle cx="{r * math.cos(i * math.tau / n):.1f}" cy="{r * math.sin(i * math.tau / n):.1f}" r="{q}" fill="{W}"/>' for i in range(n))
+        g += f'<g transform="translate(78 90)"><g class="spin">{holes(5, 28, 6)}</g></g><g transform="translate(180 90)"><g class="spin fast">{holes(3, 16, 4)}</g></g>'
     else:  # spin-on oil filter, thread side up
         g = f'<path d="M62 44V138C62 158 88 168 120 168S178 158 178 138V44Z" fill="{B}"/>'
         g += "".join(f'<path d="M{x} {y}V{y + 24}" stroke="{G}" stroke-width="5"/>' for x, y in [(73, 124), (88, 131), (104, 135), (120, 136), (136, 135), (152, 131), (167, 124)])
@@ -52,6 +55,8 @@ def icon(k):
         g += f'<ellipse cx="120" cy="42" rx="62" ry="26" fill="{G}"/><ellipse cx="120" cy="39" rx="60" ry="24" fill="{S}"/><ellipse cx="120" cy="39" rx="50" ry="19" fill="none" stroke="{G}" stroke-width="7"/>'
         g += "".join(f'<ellipse cx="{120 + 32 * math.cos(i * math.tau / 8):.1f}" cy="{39 + 11 * math.sin(i * math.tau / 8):.1f}" rx="4.5" ry="2.3" fill="{G}"/>' for i in range(8))
         g += f'<ellipse cx="120" cy="39" rx="17" ry="6.5" fill="{G}"/><ellipse cx="120" cy="40" rx="12" ry="4" fill="{M}"/>'
+        flow = lambda x, y1, y2, f: f'<path class="flow" d="M{x} {y1}V{y2}" stroke="{f}" stroke-width="6" stroke-dasharray="8 6"/>'
+        g = f'<g transform="translate(17 32) scale(.86)">{g}</g>' + flow(93, 8, 60, G) + flow(148, 8, 60, G) + flow(120, 64, 18, B) + f'<path d="M110 19h20L120 5z" fill="{B}"/>'
     return f'<svg viewBox="0 0 240 180" aria-hidden="true">{g}</svg>'
 
 
@@ -86,8 +91,8 @@ def view(l, preview=False):
 <section class="hero dark"><div class="in">
 <div><h1>{e(t["h1"])}</h1><p class="lead">{e(t["lead"])}</p>
 <div class="acts"><a class="btn" href="#{aid("quote")}">{e(t["cta1"])}</a><a class="btn alt" href="#{aid("products")}">{e(t["cta2"])}</a></div></div>
-<div class="draw"><svg viewBox="0 0 720 440" role="img" aria-label="{e(dr["alt"])}" direction="ltr"></svg>
-<fieldset class="dims"><legend>{e(dr["title"])} (mm)</legend>{dim("d", 35)}{dim("D", 52)}{dim("b", 7)}</fieldset>
+<div class="draw"><svg viewBox="0 0 720 440" role="img" aria-label="{e(dr["alt"])}" direction="ltr"><g class="fixed"></g><g class="shaft"><g class="spin slow"><path d="M-.13 -1V-.76H.13V-1" fill="#080707" stroke="#F4F3F1" stroke-width="3"/><circle r=".16" fill="none" stroke="#8A8F98" stroke-width="2"/><path d="M-.3 0H.3M0 -.3V.3" stroke="#8A8F98" stroke-width="2"/></g></g></svg>
+<fieldset class="dims"><legend>{e(dr["title"])} (mm)</legend><button class="motion" type="button" aria-label="{e(t["motion"][0])}" title="{e(t["motion"][0])}" data-off="{e(t["motion"][1])}"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="pa" d="M4 3h4v14H4zM12 3h4v14h-4z" fill="currentColor"/><path class="pl" d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button>{dim("d", 35)}{dim("D", 52)}{dim("b", 7)}</fieldset>
 <p class="err" role="alert" hidden>{e(dr["err"])}</p>
 <button class="btn" type="button" data-seal>{e(dr["go"])}</button></div>
 </div></section>

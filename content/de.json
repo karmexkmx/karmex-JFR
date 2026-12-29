@@ -163,5 +163,9 @@
   ],
   "other": "Andere Teile",
   "note": "Marken dienen nur der Kennzeichnung der Teile und gehören ihren Inhabern. KARMEX ist ein unabhängiger Händler."
- }
+ },
+ "motion": [
+  "Animation anhalten",
+  "Animation starten"
+ ]
 }

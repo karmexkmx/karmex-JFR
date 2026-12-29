@@ -159,3 +159,29 @@ fieldset{border:0;margin:0;padding:0}
 @media(max-width:900px){.contact dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.contact dl{grid-template-columns:minmax(0,1fr);gap:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* motion: mechanisms turn, nothing else does */
+.shaft path,.shaft circle{vector-effect:non-scaling-stroke}
+.dims{position:relative}
+.motion{position:absolute;inset-inline-end:0;top:-46px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:#D3D5D9;cursor:pointer}
+.motion:hover{color:#fff}
+.motion svg{width:18px}
+.motion .pl,.still .motion .pa{display:none}
+.still .motion .pl{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes run{to{stroke-dashoffset:-10}}
+@keyframes flow{to{stroke-dashoffset:-14}}
+@keyframes arrive{from{opacity:0;transform:translateY(-10px)}}
+.spin{animation:spin 6s linear infinite}
+.spin.slow{animation-duration:9s}
+.spin.fast{animation-duration:4s}
+.run{animation:run .85s linear infinite}
+.flow{animation:flow .7s linear infinite}
+.live :is(.spin,.run,.flow){animation-play-state:paused}
+.live:not(.still) .on :is(.spin,.run,.flow){animation-play-state:running}
+.live .ref b::after{transform:scaleX(0);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.live .ref div:nth-child(2) b::after{transition-delay:.15s}
+.live .ref div:nth-child(3) b::after{transition-delay:.3s}
+.live .met .ref b::after{transform:none}
+.item.new{animation:arrive .3s ease-out}
+@media(prefers-reduced-motion:reduce){.spin,.run,.flow,.item.new{animation:none}.live .ref b::after{transform:none;transition:none}.motion{display:none}}

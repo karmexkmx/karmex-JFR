@@ -163,5 +163,9 @@
   ],
   "other": "Autres pièces",
   "note": "Marques citées pour identifier les pièces. Elles appartiennent à leurs propriétaires. KARMEX est un distributeur indépendant."
- }
+ },
+ "motion": [
+  "Arrêter l’animation",
+  "Relancer l’animation"
+ ]
 }

@@ -163,5 +163,9 @@
   ],
   "other": "Other parts",
   "note": "Brands are named to identify the parts and belong to their owners. KARMEX is an independent distributor."
- }
+ },
+ "motion": [
+  "Pause animation",
+  "Play animation"
+ ]
 }

@@ -6,7 +6,10 @@ const store = {
   set(v) { try { sessionStorage.setItem('kmx', JSON.stringify(v)); } catch {} }
 };
 
-function sealSVG(d, D, b) {
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+
+// "say" holds the figures to print, so labels stay exact while the shape is moving.
+function sealSVG(d, D, b, say) {
   const s = Math.min(340 / D, 130 / b), R = D * s / 2, r = d * s / 2, w = b * s, h = R - r;
   const cy = 250, cx = 190, x = 500 - w / 2, W = '#F4F3F1', B = '#0865B4', K = '#080707', G = '#1E2024';
   const p = (u, v) => `${(x + u * w).toFixed(1)} ${(cy - R + v * h).toFixed(1)}`;
@@ -24,11 +27,10 @@ function sealSVG(d, D, b) {
     ring(r + h * .5, `fill="none" stroke="${W}" stroke-width="${Math.max(3, h * .09).toFixed(1)}" stroke-dasharray="5 3"`) +
     ring(r + h * .24, `fill="none" stroke="${K}" stroke-width="3"`) +
     ring(r, `fill="${G}" stroke="${W}" stroke-width="3"`) +
-    `<path d="M${cx - 14} ${cy}h28M${cx} ${cy - 14}v28" stroke="#8A8F98" stroke-width="2"/>` +
     `<path d="M${x - 34} ${cy - r}H${x + w + 34}V${cy + r}H${x - 34}Z" fill="${G}" stroke="${W}" stroke-width="3"/>` +
     half + `<g transform="matrix(1 0 0 -1 0 ${2 * cy})">${half}</g>` +
     `<path d="M${x} ${cy - R - 6}V${yb - 8}M${x + w} ${cy - R - 6}V${yb - 8}M${x} ${yb}H${x + w}" stroke="#8A8F98" stroke-width="2"/>` +
-    `<text x="500" y="${yb - 14}" text-anchor="middle">${b}</text>` + dimV(xd, r, d) + dimV(xD, R, D);
+    `<text x="500" y="${yb - 14}" text-anchor="middle">${say[2]}</text>` + dimV(xd, r, say[0]) + dimV(xD, R, say[1]);
 }
 
 for (const root of document.querySelectorAll('.site')) {
@@ -42,14 +44,36 @@ for (const root of document.querySelectorAll('.site')) {
   const read = line => ({ family: I(line, 'family').value, ref: I(line, 'ref').value.trim(), qty: I(line, 'qty').value.trim() });
   const fill = (line, v) => { for (const n in v) if (v[n] !== undefined) I(line, n).value = v[n]; };
   const addLine = v => { const line = blank.cloneNode(true); box.append(line); fill(line, v || {}); return line; };
+  const show = line => { line.classList.remove('new'); void line.offsetWidth; line.classList.add('new'); };
 
   for (const e of [...dims, ...people]) if (saved[e.dataset.f]) e.value = saved[e.dataset.f];
   if (Array.isArray(saved.items)) saved.items.forEach((v, i) => i ? addLine(v) : fill(lines()[0], v));
 
+  let now, frame;
+  const paint = (v, say) => {
+    $('.fixed').innerHTML = sealSVG(...v, say);
+    $('.shaft').setAttribute('transform', `translate(190 250) scale(${v[0] * Math.min(340 / v[1], 130 / v[2]) / 2})`);
+  };
+  // The drawing slides from the old dimensions to the new ones; the first time, the seal grows on its shaft.
+  const morph = to => {
+    cancelAnimationFrame(frame);
+    if (calm.matches || document.hidden) { now = to; return paint(to, to); }
+    const first = !now, from = now || [to[0], to[0] * 1.04, to[2] * .2], span = first ? 900 : 350;
+    let t0;
+    const step = ts => {
+      t0 ??= ts;
+      const k = Math.min(1, (ts - t0) / span), q = 1 - (1 - k) ** 3;
+      now = from.map((x, i) => x + (to[i] - x) * q);
+      paint(now, to);
+      if (k < 1) frame = requestAnimationFrame(step);
+    };
+    paint(from, to);
+    frame = requestAnimationFrame(step);
+  };
   const draw = () => {
     const [d, D, b] = dims.map(e => +e.value), ok = d > 0 && b > 0 && D > d;
     $('.err').hidden = ok;
-    if (ok) $('.draw svg').innerHTML = sealSVG(d, D, b);
+    if (ok) morph([d, D, b]);
     return ok;
   };
   const msg = () => {
@@ -67,7 +91,7 @@ for (const root of document.querySelectorAll('.site')) {
     $('[data-mail]').href = `mailto:${MAIL}?subject=${encodeURIComponent(t.sub)}&body=${encodeURIComponent(m)}`;
   };
   const save = () => {
-    const o = { items: lines().map(read) };
+    const o = { items: lines().map(read), still: root.classList.contains('still') };
     for (const e of [...dims, ...people]) o[e.dataset.f] = e.value;
     store.set(o);
   };
@@ -76,13 +100,14 @@ for (const root of document.querySelectorAll('.site')) {
   const go = (family, ref) => {
     const line = lines().find(x => !read(x).ref) || addLine();
     fill(line, { family, ref });
+    show(line);
     update();
     $('.quote').scrollIntoView();
     I(line, ref ? 'qty' : 'ref').focus({ preventScroll: true });
   };
   dims.forEach(e => e.addEventListener('input', () => { draw(); save(); }));
   $('.form').addEventListener('input', update);
-  $('[data-add]').addEventListener('click', () => { const line = addLine({ family: read(lines().at(-1)).family }); update(); I(line, 'ref').focus(); });
+  $('[data-add]').addEventListener('click', () => { const line = addLine({ family: read(lines().at(-1)).family }); show(line); update(); I(line, 'ref').focus(); });
   box.addEventListener('click', e => {
     const x = e.target.closest('[data-rem]');
     if (!x) return;
@@ -95,6 +120,17 @@ for (const root of document.querySelectorAll('.site')) {
     r.focus({ preventScroll: true }); r.setSelectionRange(r.value.length, r.value.length);
   }));
   root.querySelectorAll('[data-ask]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.ask); }));
+  // Drawings only move while they are on screen, and one button stops them all.
+  root.classList.add('live');
+  const eye = new IntersectionObserver(es => es.forEach(x => {
+    x.target.classList.toggle('on', x.isIntersecting);
+    if (x.isIntersecting) x.target.classList.add('met');
+  }), { threshold: .35 });
+  root.querySelectorAll('.row, .draw').forEach(x => eye.observe(x));
+  const stop = $('.motion'), names = [stop.title, stop.dataset.off];
+  const still = v => { root.classList.toggle('still', v); stop.title = names[+v]; stop.setAttribute('aria-label', names[+v]); };
+  still(!!saved.still);
+  stop.addEventListener('click', () => { still(!root.classList.contains('still')); save(); });
   // The phone bar steps aside while the request form or the contact block is on screen.
   const seen = new Set(), io = new IntersectionObserver(es => {
     es.forEach(x => x.isIntersecting ? seen.add(x.target) : seen.delete(x.target));
