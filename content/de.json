@@ -158,5 +158,18 @@
  "nf": {
   "h": "Seite nicht gefunden",
   "b": "Zur Startseite"
+ },
+ "brands": {
+  "h": "Marken auf Anfrage",
+  "p": "Marke antippen, um sie Ihrer Preisanfrage hinzuzufügen. Die Verfügbarkeit bestätigen wir bei jeder Anfrage.",
+  "g": [
+   "Dichtungen",
+   "Wälzlager",
+   "Riemen und Schläuche",
+   "Filter",
+   "Elektrik, Kupplung, Fahrwerk"
+  ],
+  "other": "Andere Teile",
+  "note": "Marken dienen nur der Kennzeichnung der Teile und gehören ihren Inhabern. KARMEX ist ein unabhängiger Händler."
  }
 }

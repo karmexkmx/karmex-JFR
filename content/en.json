@@ -158,5 +158,18 @@
  "nf": {
   "h": "Page not found",
   "b": "Back to the home page"
+ },
+ "brands": {
+  "h": "Brands on request",
+  "p": "Tap a brand to add it to your price request. We confirm availability on every request.",
+  "g": [
+   "Seals and gaskets",
+   "Bearings",
+   "Belts and hoses",
+   "Filters",
+   "Electrical, clutch, chassis"
+  ],
+  "other": "Other parts",
+  "note": "Brands are named to identify the parts and belong to their owners. KARMEX is an independent distributor."
  }
 }

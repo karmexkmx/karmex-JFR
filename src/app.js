@@ -89,6 +89,11 @@ for (const root of document.querySelectorAll('.site')) {
     x.closest('.item').remove(); update(); $('[data-add]').focus();
   });
   $('[data-seal]').addEventListener('click', () => { if (draw()) go('seal', dims.map(e => +e.value).join('x')); });
+  root.querySelectorAll('[data-brand]').forEach(x => x.addEventListener('click', () => {
+    go(x.dataset.brand, x.textContent + ' ');
+    const r = lines().map(l => I(l, 'ref')).filter(r => r.value === x.textContent + ' ').at(-1);
+    r.focus({ preventScroll: true }); r.setSelectionRange(r.value.length, r.value.length);
+  }));
   root.querySelectorAll('[data-ask]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.ask); }));
   // The phone bar steps aside while the request form or the contact block is on screen.
   const seen = new Set(), io = new IntersectionObserver(es => {

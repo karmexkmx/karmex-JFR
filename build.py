@@ -16,6 +16,9 @@ SPRITE = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"
 LOGO = '<svg viewBox="0 0 2800 1252" role="img" aria-label="KMX, Engineered for Performance"><use href="#kmx"/></svg>'
 REFS = {"seal": ["35", "52", "7"], "bearing": ["62", "04", "2RS"], "belt": ["6", "PK", "1200"], "hose": ["25", "400"]}
 BASE = "https://karmexkmx.github.io/karmex-site/"  # change here when a domain is bought
+# (family in the request form, brands), same order as "brands.g" in content/*.json
+BRANDS = [("seal", ["Corteco", "Elring", "Victor Reinz"]), ("bearing", ["SKF", "SNR", "NTN", "Fersa"]),
+          ("belt", ["ContiTech", "Gates", "Hutchinson"]), ("filter", ["MANN-FILTER", "UFI"]), ("other", ["Valeo", "AS-PL", "Meyle"])]
 FAMILIES = ["seal", "bearing", "belt", "hose", "filter"]
 
 
@@ -74,7 +77,8 @@ def view(l, preview=False):
     f, dr = t["f"], t["draw"]
     dim = lambda k, v: f'<label>{e(dr[k])}<input id="{aid("dim-" + ("outer" if k == "D" else k))}" data-f="{k}" type="number" inputmode="decimal" min="1" step="any" value="{v}"></label>'
     fld = lambda k, cls, x="": f'<label class="{cls}">{e(f[k])}<input id="{aid("f-" + k)}" data-f="{k}" data-l="{e(f[k])}" {x}></label>'
-    opts = "".join(f'<option value="{k}">{e(t["products"][k]["n"])}</option>' for k in FAMILIES)
+    opts = "".join(f'<option value="{k}">{e(t["products"][k]["n"])}</option>' for k in FAMILIES) + f'<option value="other">{e(t["brands"]["other"])}</option>'
+    brands = "".join(f'<div><dt>{e(g)}</dt><dd>' + "".join(f'<button type="button" dir="ltr" data-brand="{k}">{b}</button>' for b in bs) + "</dd></div>" for g, (k, bs) in zip(t["brands"]["g"], BRANDS))
     data = json.dumps({**t["msg"], "qty": f["qty"]}, ensure_ascii=False).replace("<", "\\u003c")
     return f'''<div class="site" lang="{l}" dir="{t["dir"]}"{" hidden" if preview and l != "fr" else ""}>
 <a class="skip" href="#{aid("main")}">{e(t["skip"])}</a>
@@ -94,6 +98,7 @@ def view(l, preview=False):
 </div></section>
 <section class="origin light"><div class="in"><h2>{e(t["origin"]["h"])}</h2><dl>{"".join(f"<div><dt>{e(a)}</dt><dd>{e(x)}</dd></div>" for a, x in t["origin"]["s"])}</dl></div></section>
 <section class="products light" id="{aid("products")}"><div class="in"><h2>{e(t["ph"])}</h2><p class="intro">{e(t["pl"])}</p><div class="rows">{rows}</div></div></section>
+<section class="brands dark" id="{aid("brands")}"><div class="in"><h2>{e(t["brands"]["h"])}</h2><p class="intro">{e(t["brands"]["p"])}</p><dl>{brands}</dl><p class="note">{e(t["brands"]["note"])}</p></div></section>
 <section class="measure light"><div class="in"><div><h2>{e(t["measure"]["h"])}</h2><p class="intro">{e(t["measure"]["p"])}</p></div><dl>{"".join(f'<div><dt><b dir="ltr">{a}</b>{e(n)}</dt><dd>{e(x)}</dd></div>' for a, n, x in t["measure"]["s"])}</dl></div></section>
 <section class="quote dark" id="{aid("quote")}"><div class="in">
 <div><h2>{e(t["qh"])}</h2><p class="intro">{e(t["ql"])}</p><ol class="steps">{"".join(f"<li>{e(s)}</li>" for s in t["steps"])}</ol></div>

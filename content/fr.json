@@ -158,5 +158,18 @@
  "nf": {
   "h": "Page introuvable",
   "b": "Retour à l’accueil"
+ },
+ "brands": {
+  "h": "Marques sur demande",
+  "p": "Touchez une marque pour l’ajouter à votre demande de prix. Nous confirmons la disponibilité à chaque demande.",
+  "g": [
+   "Joints et étanchéité",
+   "Roulements",
+   "Courroies et durites",
+   "Filtres",
+   "Électricité, embrayage, châssis"
+  ],
+  "other": "Autres pièces",
+  "note": "Marques citées pour identifier les pièces. Elles appartiennent à leurs propriétaires. KARMEX est un distributeur indépendant."
  }
 }

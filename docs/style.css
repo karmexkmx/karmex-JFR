@@ -109,6 +109,18 @@ fieldset{border:0;margin:0;padding:0}
 @media(min-width:561px){.item~.item label span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(max-width:560px){.form .w3,.form .btn{grid-column:1/-1}.items{gap:20px}.item{grid-template-columns:minmax(0,1fr) 88px}.many .item{grid-template-columns:minmax(0,1fr) 72px 44px}.item label:nth-child(2){order:-1;grid-column:1/-1}.item~.item{border-top:1px solid #4a4e55;padding-top:16px}}
 
+/* brands */
+.brands .in{padding-block:clamp(56px,8vw,96px)}
+.brands .intro{color:#D3D5D9}
+.brands dl{margin-top:36px;border-bottom:1px solid #4a4e55}
+.brands dl div{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:4px 32px;align-items:center;padding-block:14px;border-top:1px solid #4a4e55}
+.brands dt{color:#B4B8BF}
+.brands dd{display:flex;flex-wrap:wrap;gap:0 clamp(20px,3.4vw,48px)}
+.brands button{min-height:52px;padding:0;border:0;background:none;color:inherit;font:700 clamp(26px,3vw,38px)/1.1 "Barlow Semi Condensed","Arial Narrow",sans-serif;cursor:pointer}
+.brands button:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px}
+.brands .note{margin-top:22px;max-width:80ch;font-size:14px;color:#B4B8BF}
+@media(max-width:700px){.brands dl div{grid-template-columns:minmax(0,1fr)}}
+
 /* origin and measure */
 .origin,.measure{background:var(--white)}
 .origin .in{padding-block:clamp(48px,6vw,76px)}
