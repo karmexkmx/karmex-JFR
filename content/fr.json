@@ -1,28 +1,162 @@
 {
- "dir": "ltr", "name": "Français", "path": "",
- "title": "KARMEX, pièces de rechange auto en Algérie",
- "meta": "KARMEX distribue joints SPI, roulements, courroies, durites et filtres pour les professionnels en Algérie. Prix sur demande par WhatsApp.",
- "skip": "Aller au contenu", "langs": "Langue",
- "nav": {"products": "Produits", "quote": "Demande de prix", "company": "KARMEX", "contact": "Contact"},
- "h1": "Pièces de rechange auto pour les professionnels en Algérie",
- "lead": "KARMEX distribue joints SPI, roulements, courroies, durites et filtres de fabricants européens et asiatiques. Donnez la référence ou les cotes, nous vous répondons avec un prix.",
- "cta1": "Demander un prix", "cta2": "Voir les produits",
- "draw": {"title": "Vos cotes de joint SPI", "d": "Arbre d", "D": "Logement D", "b": "Largeur b", "go": "Demander le prix de ce joint", "err": "Le logement D doit être plus grand que l’arbre d, et toutes les cotes supérieures à zéro.", "alt": "Dessin d’un joint SPI, vue de face et en coupe"},
- "ph": "Cinq familles de produits", "pl": "Voici comment lire une référence, et ce qu’il faut nous envoyer pour chaque famille.",
+ "dir": "ltr",
+ "name": "Français",
+ "path": "",
+ "title": "KARMEX, pièces auto originales importées d’Europe",
+ "meta": "KARMEX importe d’Europe des joints SPI, roulements, courroies, durites et filtres originaux pour les professionnels en Algérie. Prix sur demande par WhatsApp.",
+ "skip": "Aller au contenu",
+ "langs": "Langue",
+ "nav": {
+  "products": "Produits",
+  "quote": "Prix",
+  "company": "Entreprise",
+  "contact": "Contact"
+ },
+ "h1": "Pièces auto originales importées d’Europe",
+ "lead": "KARMEX importe des joints SPI, roulements, courroies, durites et filtres de fabricants européens, pour les professionnels en Algérie. Donnez la référence ou les cotes, nous vous répondons avec un prix.",
+ "cta1": "Demander un prix",
+ "cta2": "Voir les produits",
+ "draw": {
+  "title": "Vos cotes de joint SPI",
+  "d": "Arbre d",
+  "D": "Logement D",
+  "b": "Largeur b",
+  "go": "Demander le prix de ce joint",
+  "err": "Le logement D doit être plus grand que l’arbre d, et toutes les cotes supérieures à zéro.",
+  "alt": "Dessin d’un joint SPI, vue de face et en coupe"
+ },
+ "ph": "Cinq familles de produits",
+ "pl": "Voici comment lire une référence, et ce qu’il faut nous envoyer pour chaque famille.",
  "ask": "Demander un prix",
  "products": {
-  "seal": {"n": "Joints SPI", "t": "Étanchéité des arbres tournants : moteur, boîte, pont, roue. Les trois cotes sont souvent gravées sur le joint.", "s": ["Arbre, mm", "Logement, mm", "Largeur, mm"]},
-  "bearing": {"n": "Roulements", "t": "Envoyez le numéro gravé sur la bague, avec son suffixe.", "s": ["Série", "Alésage 20 mm", "Étanche des deux côtés"]},
-  "belt": {"n": "Courroies", "t": "Courroies d’accessoires et de distribution. La référence est imprimée au dos de la courroie.", "s": ["Nervures", "Profil", "Longueur, mm"]},
-  "hose": {"n": "Durites", "t": "Refroidissement, air et carburant. Pour une forme coudée, ajoutez une photo de l’ancienne pièce.", "s": ["Diamètre intérieur, mm", "Longueur, mm"]},
-  "filter": {"n": "Filtres", "t": "Huile, air, habitacle et carburant. Envoyez le numéro de l’ancien filtre, ou le véhicule et son moteur.", "s": []}
+  "seal": {
+   "n": "Joints SPI",
+   "t": "Étanchéité des arbres tournants : moteur, boîte, pont, roue. Les trois cotes sont souvent gravées sur le joint.",
+   "s": [
+    "Arbre, mm",
+    "Logement, mm",
+    "Largeur, mm"
+   ]
+  },
+  "bearing": {
+   "n": "Roulements",
+   "t": "Envoyez le numéro gravé sur la bague, avec son suffixe.",
+   "s": [
+    "Série",
+    "Alésage 20 mm",
+    "Étanche des deux côtés"
+   ]
+  },
+  "belt": {
+   "n": "Courroies",
+   "t": "Courroies d’accessoires et de distribution. La référence est imprimée au dos de la courroie.",
+   "s": [
+    "Nervures",
+    "Profil",
+    "Longueur, mm"
+   ]
+  },
+  "hose": {
+   "n": "Durites",
+   "t": "Refroidissement, air et carburant. Pour une forme coudée, ajoutez une photo de l’ancienne pièce.",
+   "s": [
+    "Diamètre intérieur, mm",
+    "Longueur, mm"
+   ]
+  },
+  "filter": {
+   "n": "Filtres",
+   "t": "Huile, air, habitacle et carburant. Envoyez le numéro de l’ancien filtre, ou le véhicule et son moteur.",
+   "s": []
+  }
  },
- "filterlist": ["Huile", "Air", "Habitacle", "Carburant"],
- "qh": "Demandez votre prix", "ql": "Remplissez ce que vous savez. Le message se prépare tout seul, vous n’avez plus qu’à l’envoyer.",
- "steps": ["Vous envoyez la référence et la quantité.", "Nous confirmons le prix, la disponibilité et le délai.", "Vous validez, et nous convenons de la livraison."],
- "f": {"family": "Famille", "ref": "Référence ou cotes", "refph": "Ex. 35x52x7 ou 6204-2RS", "qty": "Quantité", "who": "Nom ou société", "city": "Ville", "prev": "Votre message", "wa": "Envoyer sur WhatsApp", "mail": "Envoyer par e-mail"},
- "msg": {"hi": "Bonjour KARMEX, je souhaite un prix pour :", "sub": "Demande de prix"},
- "ch": "Un distributeur, plusieurs sources", "cp": ["KARMEX est un distributeur de pièces de rechange automobiles basé à El Eulma, dans la wilaya de Sétif. Nous travaillons entre professionnels.", "Nous comparons des fabricants européens et asiatiques, et nous annonçons clairement le prix, la quantité et les conditions de livraison."],
- "sh": "Vous êtes fabricant ?", "sp": "Nous développons notre réseau de fournisseurs pour le marché algérien. Envoyez-nous votre catalogue, vos conditions et votre quantité minimale de commande.", "sb": "Écrire à KARMEX", "ssub": "Proposition fournisseur",
- "oh": "Contact", "dz": "Algérie", "de": "Allemagne", "mail": "E-mail", "addr": "Adresse", "addrv": "El Eulma, Sétif, Algérie"
+ "filterlist": [
+  "Huile",
+  "Air",
+  "Habitacle",
+  "Carburant"
+ ],
+ "qh": "Demandez votre prix",
+ "ql": "Une pièce ou toute une liste : ajoutez vos références, le message se prépare tout seul.",
+ "steps": [
+  "Vous envoyez la référence et la quantité.",
+  "Nous confirmons le prix, la disponibilité et le délai.",
+  "Vous validez, et nous convenons de la livraison."
+ ],
+ "f": {
+  "family": "Famille",
+  "ref": "Référence ou cotes",
+  "refph": "Ex. 35x52x7 ou 6204-2RS",
+  "qty": "Quantité",
+  "who": "Nom ou société",
+  "city": "Ville",
+  "prev": "Votre message",
+  "wa": "Envoyer sur WhatsApp",
+  "mail": "Envoyer par e-mail",
+  "add": "Ajouter une référence",
+  "rem": "Retirer cette ligne",
+  "items": "Pièces demandées"
+ },
+ "msg": {
+  "hi": "Bonjour KARMEX, je souhaite un prix pour :",
+  "sub": "Demande de prix"
+ },
+ "ch": "D’Europe à El Eulma",
+ "cp": [
+  "KARMEX est basé à El Eulma, dans la wilaya de Sétif. Nous importons et distribuons des pièces de rechange automobiles, et nous travaillons entre professionnels.",
+  "Notre priorité est la pièce européenne originale. Pour certaines références, nous proposons aussi des fabricants asiatiques : l’origine est toujours indiquée, vous choisissez."
+ ],
+ "sh": "Vous êtes fabricant ?",
+ "sp": "Nous développons notre réseau de fournisseurs pour le marché algérien. Envoyez-nous votre catalogue, vos conditions et votre quantité minimale de commande.",
+ "sb": "Écrire à KARMEX",
+ "ssub": "Proposition fournisseur",
+ "oh": "Contact",
+ "dz": "Algérie",
+ "de": "Allemagne",
+ "mail": "E-mail",
+ "addr": "Adresse",
+ "addrv": "El Eulma, Sétif, Algérie",
+ "call": "Appeler",
+ "origin": {
+  "h": "Original, cela veut dire quoi ?",
+  "s": [
+   [
+    "Fabriqué par la marque",
+    "La pièce sort de chez le fabricant dont elle porte le nom. Ce n’est pas une copie."
+   ],
+   [
+    "Emballage d’usine",
+    "Elle vous arrive dans la boîte du fabricant, avec sa référence."
+   ],
+   [
+    "Origine écrite sur l’offre",
+    "Marque, référence et pays de fabrication sont précisés avant votre commande."
+   ]
+  ]
+ },
+ "measure": {
+  "h": "Référence effacée ? Mesurez",
+  "p": "Trois cotes au pied à coulisse suffisent pour un joint SPI ou un roulement.",
+  "s": [
+   [
+    "d",
+    "Diamètre intérieur",
+    "Joint SPI : mesurez l’arbre, pas la lèvre, qui est toujours plus serrée. Roulement : mesurez l’alésage."
+   ],
+   [
+    "D",
+    "Diamètre extérieur",
+    "Mesurez le logement si possible, sinon le bord extérieur de l’ancienne pièce."
+   ],
+   [
+    "b",
+    "Largeur",
+    "Posez la pièce à plat et mesurez son épaisseur."
+   ]
+  ]
+ },
+ "nf": {
+  "h": "Page introuvable",
+  "b": "Retour à l’accueil"
+ }
 }

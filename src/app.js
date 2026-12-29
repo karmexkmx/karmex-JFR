@@ -35,10 +35,17 @@ for (const root of document.querySelectorAll('.site')) {
   const $ = q => root.querySelector(q), F = n => root.querySelector(`[data-f="${n}"]`);
   const t = JSON.parse($('script[type="application/json"]').textContent);
   const saved = store.get();
-  const dims = ['d', 'D', 'b'].map(F), fields = ['family', 'ref', 'qty', 'who', 'city'].map(F);
-  for (const e of [...dims, ...fields]) if (saved[e.dataset.f]) e.value = saved[e.dataset.f];
+  const dims = ['d', 'D', 'b'].map(F), people = ['who', 'city'].map(F);
+  const box = $('.items'), blank = $('.item').cloneNode(true);
+  const lines = () => [...box.querySelectorAll('.item')];
+  const I = (line, n) => line.querySelector(`[data-i="${n}"]`);
+  const read = line => ({ family: I(line, 'family').value, ref: I(line, 'ref').value.trim(), qty: I(line, 'qty').value.trim() });
+  const fill = (line, v) => { for (const n in v) if (v[n] !== undefined) I(line, n).value = v[n]; };
+  const addLine = v => { const line = blank.cloneNode(true); box.append(line); fill(line, v || {}); return line; };
 
-  const save = () => { const o = store.get(); for (const e of [...dims, ...fields]) o[e.dataset.f] = e.value; store.set(o); };
+  for (const e of [...dims, ...people]) if (saved[e.dataset.f]) e.value = saved[e.dataset.f];
+  if (Array.isArray(saved.items)) saved.items.forEach((v, i) => i ? addLine(v) : fill(lines()[0], v));
+
   const draw = () => {
     const [d, D, b] = dims.map(e => +e.value), ok = d > 0 && b > 0 && D > d;
     $('.err').hidden = ok;
@@ -46,27 +53,49 @@ for (const root of document.querySelectorAll('.site')) {
     return ok;
   };
   const msg = () => {
-    const L = [t.hi];
-    for (const e of fields) {
-      const v = e.tagName === 'SELECT' ? e.selectedOptions[0].text : e.value.trim();
-      if (v) L.push(`${e.dataset.l}: ${e.dataset.f === 'ref' && root.dir === 'rtl' ? '\u200e' : ''}${v}`);
-    }
+    const all = lines(), L = [t.hi], rtl = root.dir === 'rtl', mark = rtl ? '\u200e' : '', sep = rtl ? '، ' : ', ';
+    all.forEach((line, i) => {
+      const v = read(line);
+      L.push((all.length > 1 ? `${i + 1}. ` : '') + [I(line, 'family').selectedOptions[0].text, v.ref && mark + v.ref, v.qty && `${t.qty}: ${v.qty}`].filter(Boolean).join(sep));
+    });
+    const who = people.map(e => e.value.trim()).filter(Boolean).join(', ');
+    if (who) L.push('', who);
     const m = L.join('\n');
+    box.classList.toggle('many', all.length > 1);
     $('.prev pre').textContent = m;
     $('[data-wa]').href = `https://wa.me/${WA}?text=${encodeURIComponent(m)}`;
     $('[data-mail]').href = `mailto:${MAIL}?subject=${encodeURIComponent(t.sub)}&body=${encodeURIComponent(m)}`;
   };
+  const save = () => {
+    const o = { items: lines().map(read) };
+    for (const e of [...dims, ...people]) o[e.dataset.f] = e.value;
+    store.set(o);
+  };
+  const update = () => { msg(); save(); };
+  // A product or a drawn seal goes on the first line without a reference, or on a new one.
   const go = (family, ref) => {
-    F('family').value = family;
-    if (ref !== undefined) F('ref').value = ref;
-    msg(); save();
+    const line = lines().find(x => !read(x).ref) || addLine();
+    fill(line, { family, ref });
+    update();
     $('.quote').scrollIntoView();
-    F(ref ? 'qty' : 'ref').focus({ preventScroll: true });
+    I(line, ref ? 'qty' : 'ref').focus({ preventScroll: true });
   };
   dims.forEach(e => e.addEventListener('input', () => { draw(); save(); }));
-  fields.forEach(e => e.addEventListener('input', () => { msg(); save(); }));
+  $('.form').addEventListener('input', update);
+  $('[data-add]').addEventListener('click', () => { const line = addLine({ family: read(lines().at(-1)).family }); update(); I(line, 'ref').focus(); });
+  box.addEventListener('click', e => {
+    const x = e.target.closest('[data-rem]');
+    if (!x) return;
+    x.closest('.item').remove(); update(); $('[data-add]').focus();
+  });
   $('[data-seal]').addEventListener('click', () => { if (draw()) go('seal', dims.map(e => +e.value).join('x')); });
   root.querySelectorAll('[data-ask]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.ask); }));
+  // The phone bar steps aside while the request form or the contact block is on screen.
+  const seen = new Set(), io = new IntersectionObserver(es => {
+    es.forEach(x => x.isIntersecting ? seen.add(x.target) : seen.delete(x.target));
+    $('.bar').classList.toggle('off', seen.size > 0);
+  });
+  io.observe($('.quote')); io.observe($('.contact'));
   draw(); msg();
 }
 }

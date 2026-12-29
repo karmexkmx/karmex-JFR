@@ -1,28 +1,162 @@
 {
- "dir": "ltr", "name": "English", "path": "en/",
- "title": "KARMEX, automotive parts in Algeria",
- "meta": "KARMEX supplies oil seals, bearings, belts, hoses and filters to the trade in Algeria. Prices on request by WhatsApp.",
- "skip": "Skip to content", "langs": "Language",
- "nav": {"products": "Products", "quote": "Request a price", "company": "KARMEX", "contact": "Contact"},
- "h1": "Automotive parts for the trade in Algeria",
- "lead": "KARMEX distributes oil seals, bearings, belts, hoses and filters from European and Asian manufacturers. Send a part number or the dimensions and we reply with a price.",
- "cta1": "Request a price", "cta2": "See the products",
- "draw": {"title": "Your oil seal dimensions", "d": "Shaft d", "D": "Housing D", "b": "Width b", "go": "Request a price for this seal", "err": "Housing D must be larger than shaft d, and every dimension above zero.", "alt": "Drawing of an oil seal, front view and section"},
- "ph": "Five product families", "pl": "How to read a part number, and what to send us for each family.",
+ "dir": "ltr",
+ "name": "English",
+ "path": "en/",
+ "title": "KARMEX, original automotive parts imported from Europe",
+ "meta": "KARMEX imports original oil seals, bearings, belts, hoses and filters from Europe for the trade in Algeria. Prices on request by WhatsApp.",
+ "skip": "Skip to content",
+ "langs": "Language",
+ "nav": {
+  "products": "Products",
+  "quote": "Request a price",
+  "company": "Company",
+  "contact": "Contact"
+ },
+ "h1": "Original auto parts imported from Europe",
+ "lead": "KARMEX imports oil seals, bearings, belts, hoses and filters from European manufacturers for the trade in Algeria. Send a part number or the dimensions and we reply with a price.",
+ "cta1": "Request a price",
+ "cta2": "See the products",
+ "draw": {
+  "title": "Your oil seal dimensions",
+  "d": "Shaft d",
+  "D": "Housing D",
+  "b": "Width b",
+  "go": "Request a price for this seal",
+  "err": "Housing D must be larger than shaft d, and every dimension above zero.",
+  "alt": "Drawing of an oil seal, front view and section"
+ },
+ "ph": "Five product families",
+ "pl": "How to read a part number, and what to send us for each family.",
  "ask": "Request a price",
  "products": {
-  "seal": {"n": "Oil seals", "t": "Sealing for rotating shafts: engine, gearbox, axle, wheel. The three dimensions are usually marked on the seal.", "s": ["Shaft, mm", "Housing, mm", "Width, mm"]},
-  "bearing": {"n": "Bearings", "t": "Send the number engraved on the ring, including the suffix.", "s": ["Series", "20 mm bore", "Sealed both sides"]},
-  "belt": {"n": "Belts", "t": "Accessory and timing belts. The part number is printed on the back of the belt.", "s": ["Ribs", "Profile", "Length, mm"]},
-  "hose": {"n": "Hoses", "t": "Cooling, air and fuel. For a shaped hose, add a photo of the old part.", "s": ["Inner diameter, mm", "Length, mm"]},
-  "filter": {"n": "Filters", "t": "Oil, air, cabin and fuel. Send the number on the old filter, or the vehicle and its engine.", "s": []}
+  "seal": {
+   "n": "Oil seals",
+   "t": "Sealing for rotating shafts: engine, gearbox, axle, wheel. The three dimensions are usually marked on the seal.",
+   "s": [
+    "Shaft, mm",
+    "Housing, mm",
+    "Width, mm"
+   ]
+  },
+  "bearing": {
+   "n": "Bearings",
+   "t": "Send the number engraved on the ring, including the suffix.",
+   "s": [
+    "Series",
+    "20 mm bore",
+    "Sealed both sides"
+   ]
+  },
+  "belt": {
+   "n": "Belts",
+   "t": "Accessory and timing belts. The part number is printed on the back of the belt.",
+   "s": [
+    "Ribs",
+    "Profile",
+    "Length, mm"
+   ]
+  },
+  "hose": {
+   "n": "Hoses",
+   "t": "Cooling, air and fuel. For a shaped hose, add a photo of the old part.",
+   "s": [
+    "Inner diameter, mm",
+    "Length, mm"
+   ]
+  },
+  "filter": {
+   "n": "Filters",
+   "t": "Oil, air, cabin and fuel. Send the number on the old filter, or the vehicle and its engine.",
+   "s": []
+  }
  },
- "filterlist": ["Oil", "Air", "Cabin", "Fuel"],
- "qh": "Request a price", "ql": "Fill in what you know. The message writes itself, you only have to send it.",
- "steps": ["You send the part number and quantity.", "We confirm price, availability and lead time.", "You approve, and we agree on delivery."],
- "f": {"family": "Family", "ref": "Part number or dimensions", "refph": "E.g. 35x52x7 or 6204-2RS", "qty": "Quantity", "who": "Name or company", "city": "City", "prev": "Your message", "wa": "Send on WhatsApp", "mail": "Send by email"},
- "msg": {"hi": "Hello KARMEX, I would like a price for:", "sub": "Price request"},
- "ch": "One distributor, several sources", "cp": ["KARMEX is an automotive parts distributor based in El Eulma, in the Sétif province of Algeria. We work business to business.", "We compare European and Asian manufacturers, and we state price, quantity and delivery terms clearly."],
- "sh": "Are you a manufacturer?", "sp": "We are building our supplier network for the Algerian market. Send us your catalogue, your terms and your minimum order quantity.", "sb": "Write to KARMEX", "ssub": "Supplier proposal",
- "oh": "Contact", "dz": "Algeria", "de": "Germany", "mail": "Email", "addr": "Address", "addrv": "El Eulma, Sétif, Algeria"
+ "filterlist": [
+  "Oil",
+  "Air",
+  "Cabin",
+  "Fuel"
+ ],
+ "qh": "Request a price",
+ "ql": "One part or a whole list: add your part numbers and the message writes itself.",
+ "steps": [
+  "You send the part number and quantity.",
+  "We confirm price, availability and lead time.",
+  "You approve, and we agree on delivery."
+ ],
+ "f": {
+  "family": "Family",
+  "ref": "Part number or dimensions",
+  "refph": "E.g. 35x52x7 or 6204-2RS",
+  "qty": "Quantity",
+  "who": "Name or company",
+  "city": "City",
+  "prev": "Your message",
+  "wa": "Send on WhatsApp",
+  "mail": "Send by email",
+  "add": "Add another part",
+  "rem": "Remove this line",
+  "items": "Parts requested"
+ },
+ "msg": {
+  "hi": "Hello KARMEX, I would like a price for:",
+  "sub": "Price request"
+ },
+ "ch": "From Europe to El Eulma",
+ "cp": [
+  "KARMEX is based in El Eulma, in the Sétif province of Algeria. We import and distribute automotive parts, business to business.",
+  "Original European parts come first. For some part numbers we also offer Asian manufacturers: the origin is always stated, and you choose."
+ ],
+ "sh": "Are you a manufacturer?",
+ "sp": "We are building our supplier network for the Algerian market. Send us your catalogue, your terms and your minimum order quantity.",
+ "sb": "Write to KARMEX",
+ "ssub": "Supplier proposal",
+ "oh": "Contact",
+ "dz": "Algeria",
+ "de": "Germany",
+ "mail": "Email",
+ "addr": "Address",
+ "addrv": "El Eulma, Sétif, Algeria",
+ "call": "Call",
+ "origin": {
+  "h": "What we mean by original",
+  "s": [
+   [
+    "Made by the brand",
+    "The part comes from the manufacturer whose name it carries. It is not a copy."
+   ],
+   [
+    "Factory packaging",
+    "It reaches you in the manufacturer’s box, with its part number."
+   ],
+   [
+    "Origin stated on the offer",
+    "Brand, part number and country of manufacture are given before you order."
+   ]
+  ]
+ },
+ "measure": {
+  "h": "Number worn off? Measure it",
+  "p": "Three caliper readings are enough for an oil seal or a bearing.",
+  "s": [
+   [
+    "d",
+    "Inner diameter",
+    "Oil seal: measure the shaft, not the lip, which is always tighter. Bearing: measure the bore."
+   ],
+   [
+    "D",
+    "Outer diameter",
+    "Measure the housing if you can, otherwise the outer edge of the old part."
+   ],
+   [
+    "b",
+    "Width",
+    "Lay the part flat and measure its thickness."
+   ]
+  ]
+ },
+ "nf": {
+  "h": "Page not found",
+  "b": "Back to the home page"
+ }
 }

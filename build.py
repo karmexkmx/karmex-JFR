@@ -20,27 +20,41 @@ FAMILIES = ["seal", "bearing", "belt", "hose", "filter"]
 
 
 def icon(k):
-    c = lambda x, y, r: f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}"/>'
+    """Flat product drawings: steel, graphite and one blue part each."""
+    S, M, G, B, W = "#C9CCD1", "#8A8F98", "#1E2024", "#0865B4", "#F4F3F1"
+    el = lambda x, r, f, x2="": f'<ellipse cx="{x:.1f}" cy="90" rx="{r * .74:.1f}" ry="{r}" fill="{f}" {x2}/>'
+    def body(x1, x2, r, f):  # cylinder seen from the side, front face on the left
+        return f'<path d="M{x1} {90 - r}H{x2}A{r * .74:.1f} {r} 0 0 1 {x2} {90 + r}H{x1}Z" fill="{f}"/>'
     if k == "seal":
-        g = c(100, 80, 70) + c(100, 80, 58) + c(100, 80, 46) + c(100, 80, 40)
+        g = body(104, 138, 74, M) + el(104, 74, S) + el(104, 66, B) + el(104, 53, G)
+        g += el(104, 48, "none", f'stroke="{W}" stroke-width="4" stroke-dasharray="4 3"') + el(104, 43, B) + el(104, 36, G) + el(110, 33, W)
     elif k == "bearing":
-        g = c(100, 80, 70) + c(100, 80, 57) + c(100, 80, 37) + c(100, 80, 25)
-        g += "".join(c(100 + 47 * math.cos(i * math.tau / 9), 80 + 47 * math.sin(i * math.tau / 9), 10) for i in range(9))
+        g = body(98, 146, 74, M) + el(98, 74, S) + el(98, 61, G)
+        g += "".join(f'<ellipse cx="{98 + 37 * math.cos(i * math.tau / 9):.1f}" cy="{90 + 50 * math.sin(i * math.tau / 9):.1f}" rx="8.5" ry="11" fill="{W}"/>' for i in range(9))
+        g += el(98, 50, "none", f'stroke="{B}" stroke-width="5"') + el(98, 40, S) + el(98, 28, M) + el(106, 26, W)
     elif k == "belt":
-        def loop(r1, r2):  # outer tangents of two pulleys
-            x1, x2, y = 58, 154, 80
+        def loop(r1, r2, f):
+            x1, x2, y = 78, 180, 90
             a = math.acos((r1 - r2) / (x2 - x1))
             p = lambda x, r, s: f"{x + r * math.cos(a):.1f} {y + s * r * math.sin(a):.1f}"
-            return f'<path d="M{p(x1, r1, -1)}L{p(x2, r2, -1)}A{r2} {r2} 0 0 1 {p(x2, r2, 1)}L{p(x1, r1, 1)}A{r1} {r1} 0 1 1 {p(x1, r1, -1)}Z"/>'
-        g = loop(50, 32) + loop(44, 26) + loop(38, 20) + c(58, 80, 12) + c(154, 80, 7)
+            return f'<path d="M{p(x1, r1, -1)}L{p(x2, r2, -1)}A{r2} {r2} 0 0 1 {p(x2, r2, 1)}L{p(x1, r1, 1)}A{r1} {r1} 0 1 1 {p(x1, r1, -1)}Z" {f}/>'
+        c = lambda x, r, f: f'<circle cx="{x}" cy="90" r="{r}" fill="{f}"/>'
+        g = loop(66, 46, f'fill="{G}"') + loop(61, 41, f'fill="none" stroke="{B}" stroke-width="4"') + loop(54, 34, f'fill="{W}"')
+        g += c(78, 53, S) + c(78, 40, M) + c(78, 16, G) + c(78, 7, W) + c(180, 33, S) + c(180, 23, M) + c(180, 9, G)
+        g += "".join(f'<circle cx="{78 + 28 * math.cos(i * math.tau / 5):.1f}" cy="{90 + 28 * math.sin(i * math.tau / 5):.1f}" r="6" fill="{W}"/>' for i in range(5))
     elif k == "hose":
-        d = "M20 122H78C112 122 104 42 142 42H180"
-        g = f'<path d="{d}" stroke-width="50"/><path d="{d}" stroke="#fff" stroke-width="44"/>'
-        g += '<path d="M20 97V147M180 17V67M44 97V147M52 97V147M148 17V67M156 17V67"/>'
-    else:
-        g = '<path d="M58 36H142V128L132 142H68L58 128ZM50 22H150V36H50ZM80 22V10H120V22M58 52H142M58 118H142"/>'
-        g += "".join(f'<path d="M{x} 52V118"/>' for x in range(72, 142, 14))
-    return f'<svg viewBox="0 0 200 160" fill="none" stroke="#080707" stroke-width="3" aria-hidden="true">{g}</svg>'
+        d = "M34 134H84C132 134 116 48 164 48H206"
+        g = f'<path d="{d}" fill="none" stroke="{G}" stroke-width="54"/><path d="M34 120H84C118 120 102 34 164 34H206" fill="none" stroke="{M}" stroke-width="5"/>'
+        g += f'<path d="M60 105V163M184 19V77" stroke="{B}" stroke-width="13"/><path d="M54 105h12v-9h-12zM178 19h12v-9h-12z" fill="{M}"/>'
+        g += f'<ellipse cx="206" cy="48" rx="11" ry="27" fill="{G}"/><ellipse cx="34" cy="134" rx="11" ry="27" fill="{S}"/><ellipse cx="34" cy="134" rx="7" ry="19" fill="{G}"/>'
+    else:  # spin-on oil filter, thread side up
+        g = f'<path d="M62 44V138C62 158 88 168 120 168S178 158 178 138V44Z" fill="{B}"/>'
+        g += "".join(f'<path d="M{x} {y}V{y + 24}" stroke="{G}" stroke-width="5"/>' for x, y in [(73, 124), (88, 131), (104, 135), (120, 136), (136, 135), (152, 131), (167, 124)])
+        g += f'<path d="M62 72C62 86 88 92 120 92S178 86 178 72V92C178 106 152 112 120 112S62 106 62 92Z" fill="{W}"/>'
+        g += f'<ellipse cx="120" cy="42" rx="62" ry="26" fill="{G}"/><ellipse cx="120" cy="39" rx="60" ry="24" fill="{S}"/><ellipse cx="120" cy="39" rx="50" ry="19" fill="none" stroke="{G}" stroke-width="7"/>'
+        g += "".join(f'<ellipse cx="{120 + 32 * math.cos(i * math.tau / 8):.1f}" cy="{39 + 11 * math.sin(i * math.tau / 8):.1f}" rx="4.5" ry="2.3" fill="{G}"/>' for i in range(8))
+        g += f'<ellipse cx="120" cy="39" rx="17" ry="6.5" fill="{G}"/><ellipse cx="120" cy="40" rx="12" ry="4" fill="{M}"/>'
+    return f'<svg viewBox="0 0 240 180" aria-hidden="true">{g}</svg>'
 
 
 def view(l, preview=False):
@@ -61,7 +75,7 @@ def view(l, preview=False):
     dim = lambda k, v: f'<label>{e(dr[k])}<input id="{aid("dim-" + ("outer" if k == "D" else k))}" data-f="{k}" type="number" inputmode="decimal" min="1" step="any" value="{v}"></label>'
     fld = lambda k, cls, x="": f'<label class="{cls}">{e(f[k])}<input id="{aid("f-" + k)}" data-f="{k}" data-l="{e(f[k])}" {x}></label>'
     opts = "".join(f'<option value="{k}">{e(t["products"][k]["n"])}</option>' for k in FAMILIES)
-    data = json.dumps({**t["msg"]}, ensure_ascii=False).replace("<", "\\u003c")
+    data = json.dumps({**t["msg"], "qty": f["qty"]}, ensure_ascii=False).replace("<", "\\u003c")
     return f'''<div class="site" lang="{l}" dir="{t["dir"]}"{" hidden" if preview and l != "fr" else ""}>
 <a class="skip" href="#{aid("main")}">{e(t["skip"])}</a>
 <header class="top dark"><div class="in">
@@ -78,13 +92,17 @@ def view(l, preview=False):
 <p class="err" role="alert" hidden>{e(dr["err"])}</p>
 <button class="btn" type="button" data-seal>{e(dr["go"])}</button></div>
 </div></section>
+<section class="origin light"><div class="in"><h2>{e(t["origin"]["h"])}</h2><dl>{"".join(f"<div><dt>{e(a)}</dt><dd>{e(x)}</dd></div>" for a, x in t["origin"]["s"])}</dl></div></section>
 <section class="products light" id="{aid("products")}"><div class="in"><h2>{e(t["ph"])}</h2><p class="intro">{e(t["pl"])}</p><div class="rows">{rows}</div></div></section>
+<section class="measure light"><div class="in"><div><h2>{e(t["measure"]["h"])}</h2><p class="intro">{e(t["measure"]["p"])}</p></div><dl>{"".join(f'<div><dt><b dir="ltr">{a}</b>{e(n)}</dt><dd>{e(x)}</dd></div>' for a, n, x in t["measure"]["s"])}</dl></div></section>
 <section class="quote dark" id="{aid("quote")}"><div class="in">
 <div><h2>{e(t["qh"])}</h2><p class="intro">{e(t["ql"])}</p><ol class="steps">{"".join(f"<li>{e(s)}</li>" for s in t["steps"])}</ol></div>
 <div class="form">
-<label class="w3">{e(f["family"])}<select id="{aid("f-family")}" data-f="family" data-l="{e(f["family"])}">{opts}</select></label>
-{fld("ref", "w3", f'placeholder="{e(f["refph"])}" autocomplete="off"')}
-{fld("qty", "half", 'inputmode="numeric" autocomplete="off"')}{fld("city", "half", 'autocomplete="address-level2"')}{fld("who", "", 'autocomplete="organization"')}
+<fieldset class="items"><legend>{e(f["items"])}</legend>
+<div class="item"><label><span>{e(f["family"])}</span><select data-i="family">{opts}</select></label><label><span>{e(f["ref"])}</span><input data-i="ref" placeholder="{e(f["refph"])}" autocomplete="off"></label><label><span>{e(f["qty"])}</span><input data-i="qty" inputmode="numeric" autocomplete="off"></label><button type="button" data-rem aria-label="{e(f["rem"])}" title="{e(f["rem"])}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16" stroke="currentColor" stroke-width="2"/></svg></button></div>
+</fieldset>
+<button class="add" type="button" data-add>+ {e(f["add"])}</button>
+{fld("who", "w3", 'autocomplete="organization"')}{fld("city", "w3", 'autocomplete="address-level2"')}
 <div class="prev"><b>{e(f["prev"])}</b><pre></pre></div>
 <a class="btn" data-wa href="https://wa.me/213770779901">{e(f["wa"])}</a><a class="btn alt" data-mail href="mailto:karmex.kmx@gmail.com">{e(f["mail"])}</a>
 </div></div></section>
@@ -100,6 +118,7 @@ def view(l, preview=False):
 <div><dt>{e(t["addr"])}</dt><dd><span>{e(t["addrv"])}</span></dd></div></dl>
 <div class="foot"><div class="logo">{LOGO}</div><span>© KARMEX</span></div>
 </div></footer>
+<div class="bar"><a class="btn" href="https://wa.me/213770779901">WhatsApp</a><a class="btn alt" href="tel:+213770779901">{e(t["call"])}</a></div>
 <script type="application/json">{data}</script>
 </div>'''
 
@@ -124,12 +143,16 @@ for l in LANGS:
     (out / "index.html").write_text(f'''<!DOCTYPE html>
 <html lang="{l}" dir="{t["dir"]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(t["title"])}</title><meta name="description" content="{e(t["meta"])}">
-<meta property="og:title" content="{e(t["title"])}"><meta property="og:description" content="{e(t["meta"])}"><meta name="theme-color" content="#080707">
+<meta property="og:title" content="{e(t["title"])}"><meta property="og:description" content="{e(t["meta"])}"><meta property="og:type" content="website"><meta property="og:url" content="{BASE}{t["path"]}"><meta property="og:image" content="{BASE}share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#080707">
 <link rel="icon" href="{up}favicon.svg" type="image/svg+xml">{alts}<link rel="stylesheet" href="{up}style.css"></head>
 <body>
 {SPRITE}{view(l)}
 <script src="{up}app.js"></script>
 </body></html>''', "utf-8")
+
+urls = "".join(f"<url><loc>{BASE}{T[l]['path']}</loc></url>" for l in LANGS)
+(docs / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', "utf-8")
+(docs / "404.html").write_text('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KARMEX</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:18px;padding:24px;background:#080707;color:#F4F3F1;font:600 22px/1.4 "Arial Narrow",Arial,sans-serif}a{color:inherit}p{margin:0}</style></head><body>' + "".join(f'<p lang="{l}" dir="{T[l]["dir"]}">{e(T[l]["nf"]["h"])}. <a href="{BASE}{T[l]["path"]}">{e(T[l]["nf"]["b"])}</a></p>' for l in LANGS) + "</body></html>", "utf-8")
 
 SWITCH = '''
 { // preview only: the four languages live in one page
