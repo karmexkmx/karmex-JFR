@@ -3,7 +3,7 @@
  "name": "Français",
  "path": "",
  "title": "KARMEX, pièces auto originales importées d’Europe",
- "meta": "KARMEX importe d’Europe des joints SPI, roulements, courroies, durites et filtres originaux pour les professionnels en Algérie. Prix sur demande par WhatsApp.",
+ "meta": "KARMEX importe d’Europe des joints SPI, roulements, courroies et filtres originaux pour les professionnels en Algérie. Prix sur demande par WhatsApp.",
  "skip": "Aller au contenu",
  "langs": "Langue",
  "nav": {
@@ -13,7 +13,7 @@
   "contact": "Contact"
  },
  "h1": "Pièces auto originales importées d’Europe",
- "lead": "KARMEX importe des joints SPI, roulements, courroies, durites et filtres de fabricants européens, pour les professionnels en Algérie. Donnez la référence ou les cotes, nous vous répondons avec un prix.",
+ "lead": "KARMEX importe des joints SPI, roulements, courroies et filtres de fabricants européens, pour les professionnels en Algérie. Donnez la référence ou les cotes, nous vous répondons avec un prix.",
  "cta1": "Demander un prix",
  "cta2": "Voir les produits",
  "draw": {
@@ -25,7 +25,7 @@
   "err": "Le logement D doit être plus grand que l’arbre d, et toutes les cotes supérieures à zéro.",
   "alt": "Dessin d’un joint SPI, vue de face et en coupe"
  },
- "ph": "Cinq familles de produits",
+ "ph": "Quatre familles de produits",
  "pl": "Voici comment lire une référence, et ce qu’il faut nous envoyer pour chaque famille.",
  "ask": "Demander un prix",
  "products": {
@@ -53,14 +53,6 @@
    "s": [
     "Nervures",
     "Profil",
-    "Longueur, mm"
-   ]
-  },
-  "hose": {
-   "n": "Durites",
-   "t": "Refroidissement, air et carburant. Pour une forme coudée, ajoutez une photo de l’ancienne pièce.",
-   "s": [
-    "Diamètre intérieur, mm",
     "Longueur, mm"
    ]
   },
@@ -165,7 +157,7 @@
   "g": [
    "Joints et étanchéité",
    "Roulements",
-   "Courroies et durites",
+   "Courroies",
    "Filtres",
    "Électricité, embrayage, châssis"
   ],

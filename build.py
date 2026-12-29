@@ -14,12 +14,12 @@ LOGO_FILE = (ROOT / "src/logo.svg").read_text("utf-8")
 # The artwork is stored once per page, then reused in the header and footer.
 SPRITE = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="kmx" viewBox="0 0 2800 1252">' + LOGO_FILE.split(">", 1)[1].replace("</svg>", "") + "</symbol></svg>"
 LOGO = '<svg viewBox="0 0 2800 1252" role="img" aria-label="KMX, Engineered for Performance"><use href="#kmx"/></svg>'
-REFS = {"seal": ["35", "52", "7"], "bearing": ["62", "04", "2RS"], "belt": ["6", "PK", "1200"], "hose": ["25", "400"]}
+REFS = {"seal": ["35", "52", "7"], "bearing": ["62", "04", "2RS"], "belt": ["6", "PK", "1200"]}
 BASE = "https://karmexkmx.github.io/karmex-site/"  # change here when a domain is bought
 # (family in the request form, brands), same order as "brands.g" in content/*.json
 BRANDS = [("seal", ["Corteco", "Elring", "Victor Reinz"]), ("bearing", ["SKF", "SNR", "NTN", "Fersa"]),
           ("belt", ["ContiTech", "Gates", "Hutchinson"]), ("filter", ["MANN-FILTER", "UFI"]), ("other", ["Valeo", "AS-PL", "Meyle"])]
-FAMILIES = ["seal", "bearing", "belt", "hose", "filter"]
+FAMILIES = ["seal", "bearing", "belt", "filter"]
 
 
 def icon(k):
@@ -45,11 +45,6 @@ def icon(k):
         g = loop(66, 46, f'fill="{G}"') + loop(61, 41, f'fill="none" stroke="{B}" stroke-width="4"') + loop(54, 34, f'fill="{W}"')
         g += c(78, 53, S) + c(78, 40, M) + c(78, 16, G) + c(78, 7, W) + c(180, 33, S) + c(180, 23, M) + c(180, 9, G)
         g += "".join(f'<circle cx="{78 + 28 * math.cos(i * math.tau / 5):.1f}" cy="{90 + 28 * math.sin(i * math.tau / 5):.1f}" r="6" fill="{W}"/>' for i in range(5))
-    elif k == "hose":
-        d = "M34 134H84C132 134 116 48 164 48H206"
-        g = f'<path d="{d}" fill="none" stroke="{G}" stroke-width="54"/><path d="M34 120H84C118 120 102 34 164 34H206" fill="none" stroke="{M}" stroke-width="5"/>'
-        g += f'<path d="M60 105V163M184 19V77" stroke="{B}" stroke-width="13"/><path d="M54 105h12v-9h-12zM178 19h12v-9h-12z" fill="{M}"/>'
-        g += f'<ellipse cx="206" cy="48" rx="11" ry="27" fill="{G}"/><ellipse cx="34" cy="134" rx="11" ry="27" fill="{S}"/><ellipse cx="34" cy="134" rx="7" ry="19" fill="{G}"/>'
     else:  # spin-on oil filter, thread side up
         g = f'<path d="M62 44V138C62 158 88 168 120 168S178 158 178 138V44Z" fill="{B}"/>'
         g += "".join(f'<path d="M{x} {y}V{y + 24}" stroke="{G}" stroke-width="5"/>' for x, y in [(73, 124), (88, 131), (104, 135), (120, 136), (136, 135), (152, 131), (167, 124)])
@@ -166,7 +161,7 @@ const show=()=>{const h=location.hash.slice(1),v=views.find(x=>x.lang===h)||view
 addEventListener('hashchange',show);show();}'''
 (ROOT / "preview.html").write_text(f'''<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Site KARMEX</title><meta name="claude:search" content="Company website for KARMEX, an automotive parts distributor in Algeria, in French, Arabic, English and German. Shows oil seals, bearings, belts, hoses and filters, an oil seal drawing that follows typed dimensions, and a price request that opens WhatsApp. Black, off-white and blue.">
+<title>Site KARMEX</title><meta name="claude:search" content="Company website for KARMEX, an automotive parts distributor in Algeria, in French, Arabic, English and German. Shows oil seals, bearings, belts and filters, an oil seal drawing that follows typed dimensions, and a price request that opens WhatsApp. Black, off-white and blue.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>{CSS}</style></head><body>
 {SPRITE}{"".join(view(l, True) for l in LANGS)}

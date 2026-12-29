@@ -3,7 +3,7 @@
  "name": "Deutsch",
  "path": "de/",
  "title": "KARMEX, Original-Markenteile aus Europa",
- "meta": "KARMEX importiert Wellendichtringe, Wälzlager, Riemen, Schläuche und Filter europäischer Marken für Fachkunden in Algerien. Preise auf Anfrage per WhatsApp.",
+ "meta": "KARMEX importiert Wellendichtringe, Wälzlager, Riemen und Filter europäischer Marken für Fachkunden in Algerien. Preise auf Anfrage per WhatsApp.",
  "skip": "Zum Inhalt",
  "langs": "Sprache",
  "nav": {
@@ -13,7 +13,7 @@
   "contact": "Kontakt"
  },
  "h1": "Original-Markenteile aus Europa für Algerien",
- "lead": "KARMEX importiert Wellendichtringe, Wälzlager, Riemen, Schläuche und Filter europäischer Hersteller für Fachkunden in Algerien. Schicken Sie uns Teilenummer oder Maße, wir nennen Ihnen den Preis.",
+ "lead": "KARMEX importiert Wellendichtringe, Wälzlager, Riemen und Filter europäischer Hersteller für Fachkunden in Algerien. Schicken Sie uns Teilenummer oder Maße, wir nennen Ihnen den Preis.",
  "cta1": "Preis anfragen",
  "cta2": "Produkte ansehen",
  "draw": {
@@ -25,7 +25,7 @@
   "err": "Das Gehäusemaß D muss größer sein als die Welle d, und alle Maße größer als null.",
   "alt": "Zeichnung eines Wellendichtrings, Vorderansicht und Schnitt"
  },
- "ph": "Fünf Produktgruppen",
+ "ph": "Vier Produktgruppen",
  "pl": "So lesen Sie eine Teilenummer, und das brauchen wir je Produktgruppe von Ihnen.",
  "ask": "Preis anfragen",
  "products": {
@@ -53,14 +53,6 @@
    "s": [
     "Rippen",
     "Profil",
-    "Länge, mm"
-   ]
-  },
-  "hose": {
-   "n": "Schläuche",
-   "t": "Kühlung, Luft und Kraftstoff. Bei Formschläuchen bitte ein Foto des alten Teils mitschicken.",
-   "s": [
-    "Innendurchmesser, mm",
     "Länge, mm"
    ]
   },
@@ -165,7 +157,7 @@
   "g": [
    "Dichtungen",
    "Wälzlager",
-   "Riemen und Schläuche",
+   "Riemen",
    "Filter",
    "Elektrik, Kupplung, Fahrwerk"
   ],

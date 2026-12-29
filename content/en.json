@@ -3,7 +3,7 @@
  "name": "English",
  "path": "en/",
  "title": "KARMEX, original automotive parts imported from Europe",
- "meta": "KARMEX imports original oil seals, bearings, belts, hoses and filters from Europe for the trade in Algeria. Prices on request by WhatsApp.",
+ "meta": "KARMEX imports original oil seals, bearings, belts and filters from Europe for the trade in Algeria. Prices on request by WhatsApp.",
  "skip": "Skip to content",
  "langs": "Language",
  "nav": {
@@ -13,7 +13,7 @@
   "contact": "Contact"
  },
  "h1": "Original auto parts imported from Europe",
- "lead": "KARMEX imports oil seals, bearings, belts, hoses and filters from European manufacturers for the trade in Algeria. Send a part number or the dimensions and we reply with a price.",
+ "lead": "KARMEX imports oil seals, bearings, belts and filters from European manufacturers for the trade in Algeria. Send a part number or the dimensions and we reply with a price.",
  "cta1": "Request a price",
  "cta2": "See the products",
  "draw": {
@@ -25,7 +25,7 @@
   "err": "Housing D must be larger than shaft d, and every dimension above zero.",
   "alt": "Drawing of an oil seal, front view and section"
  },
- "ph": "Five product families",
+ "ph": "Four product families",
  "pl": "How to read a part number, and what to send us for each family.",
  "ask": "Request a price",
  "products": {
@@ -53,14 +53,6 @@
    "s": [
     "Ribs",
     "Profile",
-    "Length, mm"
-   ]
-  },
-  "hose": {
-   "n": "Hoses",
-   "t": "Cooling, air and fuel. For a shaped hose, add a photo of the old part.",
-   "s": [
-    "Inner diameter, mm",
     "Length, mm"
    ]
   },
@@ -165,7 +157,7 @@
   "g": [
    "Seals and gaskets",
    "Bearings",
-   "Belts and hoses",
+   "Belts",
    "Filters",
    "Electrical, clutch, chassis"
   ],
