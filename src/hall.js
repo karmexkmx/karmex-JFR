@@ -297,11 +297,11 @@ async function start(root) {
   // The keyboard and the address bar of a phone change the height alone: there, only a new width starts a new plan.
   // A window too low for the tour (a phone on its side) keeps a plain opening, and the product list instead.
   function plan() {
-    if (known === innerWidth && matchMedia('(pointer:coarse)').matches) return;
-    known = innerWidth;
+    const w = box.clientWidth; if (!w || (known === w && matchMedia('(pointer:coarse)').matches)) return;
+    known = w;
     steady(() => {
       low = innerHeight < 480; root.classList.add('has3d'); root.classList.toggle('low', low); tour.style.height = '';
-      if (!low) tour.style.height = `${Math.round(box.offsetHeight * (innerWidth > 860 ? 4.7 : 4.3))}px`;
+      if (!low) tour.style.height = `${Math.round(box.offsetHeight * (w > 860 ? 4.7 : 4.3))}px`;
     });
   }
   const pose = () => {
