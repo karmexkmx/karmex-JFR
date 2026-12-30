@@ -69,6 +69,7 @@ function seal() {
   shaft.add(turned(ringOf(0, .1, .245, .254), M.dark, .002));
   const key = new THREE.Mesh(new THREE.BoxGeometry(.13, .12, .3), M.black); key.position.set(0, .54, .105); shaft.add(key);
   part(g, shaft, [0, 0, 0], [0, 0, -1.25]);
+  g.userData.tags = [['spring', spring, .8], ['lip', g.children[0], 1], ['case', g.children[1], .985], ['shaft', shaft, .62]];
   g.userData.spin = dt => { shaft.rotation.z -= dt * .9; };
   return g;
 }
@@ -76,7 +77,7 @@ function bearing() {
   const g = new THREE.Group(), w = .46, rb = .148, pr = .715, n = 9;
   const groove = (r0, sign) => Array.from({ length: 13 }, (_, i) => { const a = (i / 12 - .5) * 1.9; return [pr + sign * Math.cos(a) * (rb + .006), Math.sin(a) * (rb + .006)]; });
   const h = w / 2;
-  part(g, turned([[1, h], [1, -h], [.845, -h], ...groove(0, 1), [.845, h]], M.steel, .012, .5), [0, 0, 0], [0, 0, -.55]);
+  const outer = part(g, turned([[1, h], [1, -h], [.845, -h], ...groove(0, 1), [.845, h]], M.steel, .012, .5), [0, 0, 0], [0, 0, -.55]);
   const inner = part(g, turned([[.44, -h], [.44, h], [.585, h], ...groove(0, -1).reverse(), [.585, -h]], M.steel, .012, .5), [0, 0, 0], [0, 0, .35]);
   const train = new THREE.Group();
   const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(rb, 40, 28), M.ball, n), m4 = new THREE.Matrix4();
@@ -98,8 +99,9 @@ function bearing() {
   // 2RS: a rubber seal on each side
   for (const s of [-1, 1]) {
     const cover = part(g, turned([[.592, s * (h - .035)], [.838, s * (h - .035)], [.838, s * (h - .008)], [.8, s * (h - .008)], [.79, s * (h - .018)], [.64, s * (h - .018)], [.63, s * (h - .008)], [.592, s * (h - .008)]], M.rubber, .006), [0, 0, 0], [0, 0, s > 0 ? .95 : -1.05]);
-    cover.name = 'cover';
+    cover.name = 'cover'; cover.userData.front = s > 0;
   }
+  g.userData.tags = [['cover', g.children.find(m => m.name === 'cover' && m.userData.front), .83], ['inner', inner, .58], ['balls', train, .86], ['outer', outer, 1]];
   g.userData.spin = dt => { inner.rotation.z -= dt * 1.1; train.rotation.z -= dt * .45; };
   return g;
 }
@@ -128,7 +130,7 @@ function belt() {
   for (let i = 0; i <= L; i++) { const [px, py, nx, ny] = path[i % L]; for (const s of [-1, 1]) { bp.push(px + nx * .0635, py + ny * .0635, s * W * .24); buv.push(-dist[i] / dist[L] * reps, s < 0 ? 1 : 0); } if (i < L) { const q = i * 2; bi.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); } }
   geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(buv, 2)); geo.setIndex(bi); geo.computeVertexNormals();
   loop.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: print, transparent: true, roughness: .7, side: THREE.DoubleSide, depthWrite: false })));
-  part(g, loop, [0, 0, 0], [0, 0, .95]);
+  part(g, loop, [0, 0, 0], [0, 0, .62]);
   const wheel = (r, holes) => {
     const q = new THREE.Group(), pr = r - .045, o = [[.1, -.2], [pr + .03, -.31], [pr + .03, -.265]];
     for (let i = 0; i < 6; i++) { const z = -W / 2 + i * p; o.push([pr + .012, z + p * .06], [pr - .034, z + p * .34], [pr - .034, z + p * .66], [pr + .012, z + p * .94]); }
@@ -139,6 +141,7 @@ function belt() {
   };
   const a = wheel(r1, 5), b = wheel(r2, 0); a.position.x = x1; b.position.x = x2;
   part(g, a, [x1, 0, 0], [x1, 0, -.35]); part(g, b, [x2, 0, 0], [x2, 0, -.35]);
+  g.userData.tags = [['loop', loop, .62, -.44], ['wheel', b, .36, 0]];
   const v = .62; g.userData.spin = dt => { a.rotation.z -= v * dt / r1; b.rotation.z -= v * dt / r2; print.offset.x += v * dt / dist[L] * reps * -1; };
   g.scale.setScalar(1.12); g.userData.low = .69;
   return g;
@@ -166,6 +169,7 @@ function filter() {
   for (let i = 0; i < 5; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(.17, .008, 6, 48), M.dark); r.rotation.x = Math.PI / 2; r.position.y = .74 + i * .022; top.add(r); }
   part(g, top, [0, 0, 0], [0, 1.0, 0]);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(.47, .034, 16, 96), M.black); ring.rotation.x = Math.PI / 2; part(g, ring, [0, .8, 0], [0, 2.12, 0]);
+  g.userData.tags = [['gasket', ring, 0, .5], ['plate', top, .76, .55], ['paper', el, .1, .47], ['can', can, .55, .57]];
   g.userData.low = .8; g.userData.upright = true; g.userData.spin = () => {};
   return g;
 }
@@ -175,12 +179,12 @@ const BUILD = { seal, bearing, belt, filter };
 function room(scene) {
   const rib = document.createElement('canvas'); rib.width = 1024; rib.height = 256; const x = rib.getContext('2d'), im = x.createImageData(1024, 256);
   for (let j = 0; j < 256; j++) for (let i = 0; i < 1024; i++) {
-    const f = .5 + .5 * Math.cos(i / 1024 * 32 * TAU), y = 1 - j / 255, v = (.25 + .75 * f ** .7) * (.12 + .88 * Math.exp(-1 * ((y - .42) / .3) ** 2)) * (.94 + .06 * Math.random()) * 255, k = (j * 1024 + i) * 4;
+    const f = .5 + .5 * Math.cos(i / 1024 * 32 * TAU), y = 1 - j / 255, v = (.25 + .75 * f ** .7) * (.12 + .88 * Math.exp(-1 * ((y - .3) / .22) ** 2)) * (.94 + .06 * Math.random()) * 255, k = (j * 1024 + i) * 4;
     im.data[k] = v; im.data[k + 1] = v; im.data[k + 2] = v; im.data[k + 3] = 255;
   }
   x.putImageData(im, 0, 0);
   const tex = new THREE.CanvasTexture(rib); tex.wrapS = THREE.RepeatWrapping; tex.repeat.x = 7; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const wall = new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide }), H = 7;
+  const wall = new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide }), H = 10;
   const w = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, H, 128, 1, true), wall); w.position.y = H / 2; scene.add(w);
   // the KARMEX line, as a band of light round the room
   const line = new THREE.MeshBasicMaterial({ color: 0x1f8df0 }), band = new THREE.Mesh(new THREE.CylinderGeometry(8.9, 8.9, .085, 160, 1, true), line); line.side = THREE.BackSide; band.position.y = 1.02; scene.add(band);
@@ -223,6 +227,7 @@ async function start(root) {
   const fonts = Promise.all([document.fonts.load('700 100px "Barlow Semi Condensed"'), document.fonts.load('700 100px "Cairo"', 'ق')]);
   await Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).catch(() => {}); // lettering is drawn on the parts and the wall
   const canvas = root.querySelector('.hall canvas'), box = canvas.parentElement, rtl = root.dir === 'rtl';
+  const q = s => box.querySelector(s), tab = [...box.querySelectorAll('[data-go]')], abouts = [...box.querySelectorAll('[data-about]')], opener = q('.open'); let openNow = false;
   const names = JSON.parse(box.dataset.names), order = Object.keys(BUILD);
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch { return; } // the drawing under the canvas stays
@@ -250,7 +255,24 @@ async function start(root) {
 
   const table = new THREE.Group(); scene.add(table);
   const items = order.map(k => { const g = BUILD[k](); g.position.y = g.userData.low * g.scale.y || 1; g.visible = false; table.add(g); return g; });
-  const S = { i: 0, open: 1, to: 0, turn: -.62, vel: 0, power: 0, phi: 0, busy: false, touched: 0, sign: 0 };
+  const S = { i: 0, open: 1, turn: -.62, vel: 0, power: 0, phi: 0, touched: 0, sign: 0, intro: 0, at: 0, goal: 0 };
+  // The scroll drives one timeline. After a short opening each product gets a stretch: it opens, holds with its parts
+  // named, closes, and the camera swings round in the dark to the next one. Scrolling back plays it in reverse.
+  const HEAD = .3, SPAN = 1.12, END = HEAD + SPAN * (order.length - 1) + .74, tour = box.parentElement;
+  const soft = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const readScroll = () => { const r = tour.getBoundingClientRect(), len = r.height - box.offsetHeight; S.goal = len > 0 ? clamp(-r.top / len, 0, 1) * END : 0; };
+  function follow() {
+    const k = clamp(Math.floor((S.at - HEAD) / SPAN), 0, order.length - 1), v = S.at - HEAD - k * SPAN, lastOne = k === order.length - 1;
+    let i = k, open = soft(0, .36, v) * (lastOne ? 1 : 1 - soft(.68, .84, v)), power = 1, phi = 0;
+    if (!lastOne && v > .84) { phi = calm ? 0 : soft(.84, SPAN, v) * TAU; power = v < .98 ? 1 - soft(.84, .97, v) : soft(.99, SPAN, v); if (v >= .98) i = k + 1; }
+    if (i !== S.i) { S.i = i; S.turn = -.62; S.vel = 0; items.forEach((g, n) => { g.visible = n === i; }); place(); labels(); }
+    S.open = Math.max(open, 1 - S.intro); S.power = power * ease(clamp(S.intro * 1.4, 0, 1)); S.phi = phi; S.named = open; S.sign = power * ease(S.intro) * (1 - soft(.1, .7, open));
+    // copy: the headline first, then each product's own words
+    const say = 1 - soft(-.12, .1, S.at - HEAD), about = S.at < HEAD ? 0 : soft(.04, .24, k ? v + .16 : v) * (i === k ? (lastOne ? 1 : 1 - soft(.8, .92, v)) : 0) + (i !== k ? soft(1.02, SPAN, v) * .4 : 0);
+    fade(q('.say'), say); abouts.forEach((m, n) => fade(m, n === i ? Math.min(1, about) : 0)); fade(q('.hint'), 1 - soft(.02, .2, S.at));
+    if (openNow !== open > .5) { openNow = open > .5; opener.setAttribute('aria-pressed', openNow); }
+  }
+  const fade = (el, v) => { v = v.toFixed(2); if (el.dataset.v === v) return; el.dataset.v = v; el.style.opacity = v; el.style.visibility = v > .01 ? 'visible' : 'hidden'; };
   let wide = true, dist = 7, view = [0, 0];
   const pose = () => {
     const g = items[S.i], k = ease(S.open);
@@ -270,8 +292,41 @@ async function start(root) {
     dist = clamp((wide ? 1.75 : 1.42) / (Math.tan(cam.fov * Math.PI / 360) * Math.min(cam.aspect, 1.15)), 7, 9.4);
     // the part stands clear of the text: beside it on a wide screen, above it on a phone
     view = wide ? [w * -.02 * (rtl ? -1 : 1), h * .1] : [0, h * .13];
-    cam.setViewOffset(w, h, view[0], view[1], w, h); cam.updateProjectionMatrix(); place();
+    dims = [w, h]; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); lens(); place();
   }
+  let dims = [1, 1];
+  // while a part is open the picture drops a little, which leaves room above it for the names
+  const lens = () => { const [w, h] = dims; cam.setViewOffset(w, h, view[0], view[1] - h * (wide ? .115 : .07) * S.named, w, h); cam.updateProjectionMatrix(); };
+  // names on leader lines: a staircase above parts that open along their axis, a column beside the filter
+  const parts = JSON.parse(box.dataset.parts), marks = q('.marks'), svg = marks.querySelector('svg'), tags = {}, V = new THREE.Vector3();
+  const tag = k => tags[k] ||= (() => {
+    const el = document.createElement('span'); el.textContent = parts[k]; marks.append(el);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path'), dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); dot.setAttribute('r', 3.5); svg.append(line, dot);
+    return { el, line, dot, w: 0 };
+  })();
+  function name() {
+    const g = items[S.i], a = soft(.7, 1, S.named), mine = new Set(), [w, h] = dims;
+    if (a > .01) {
+      const pts = g.userData.tags.map(([k, m, up, out = 0]) => {
+        const t = tag(k); t.w ||= t.el.offsetWidth; mine.add(k);
+        if (g.userData.upright) { V.set(0, m.position.y + up, 0); table.updateMatrixWorld(); g.localToWorld(V); const r = out * g.scale.x * (rtl ? -1 : 1); V.x += Math.cos(S.phi) * r; V.z -= Math.sin(S.phi) * r; }
+        else { V.set(m.position.x + (k === 'loop' ? out : 0), m.position.y + up, m.position.z); table.updateMatrixWorld(); g.localToWorld(V); }
+        V.project(cam); return { t, x: (V.x / 2 + .5) * w, y: (.5 - V.y / 2) * h };
+      });
+      const step = wide ? 34 : 27, head = wide ? 118 : 118;
+      if (g.userData.upright) {
+        const x = rtl ? Math.min(...pts.map(p => p.x)) - (wide ? 70 : 24) : Math.max(...pts.map(p => p.x)) + (wide ? 70 : 24);
+        for (const p of pts) set(p, `M${p.x} ${p.y}H${x}`, rtl ? x - 10 - p.t.w : x + 10, p.y - 13, a);
+      } else {
+        // the name furthest from the reading direction sits highest, so no line crosses a word
+        pts.sort((p, q) => rtl ? q.x - p.x : p.x - q.x);
+        const low = Math.min(...pts.map(p => p.y)) - (wide ? 30 : 16), top = Math.max(head, low - step * (pts.length - 1));
+        pts.forEach((p, n) => { const y = top + n * step, left = clamp(rtl ? p.x - 9 - p.t.w : p.x + 9, 12, w - p.t.w - 12); set(p, `M${p.x} ${p.y}V${y - 12}`, left, y - 13, a); });
+      }
+    }
+    for (const k in tags) if (!mine.has(k)) { const t = tags[k]; t.el.style.opacity = 0; t.line.style.opacity = t.dot.style.opacity = 0; }
+  }
+  const set = ({ t, x, y }, d, left, top, a) => { t.el.style.transform = `translate(${left.toFixed(1)}px,${top.toFixed(1)}px)`; t.line.setAttribute('d', d); t.dot.setAttribute('cx', x); t.dot.setAttribute('cy', y); t.el.style.opacity = t.line.style.opacity = t.dot.style.opacity = a; };
   function place() {
     const { t, ratio } = write(order[S.i]); letters.map = t; letters.needsUpdate = true;
     const far = dist + 3, room = 2 * Math.tan(cam.fov * Math.PI / 360) * far * cam.aspect, W = Math.min(room * (wide ? .6 : .9), 1.25 * ratio);
@@ -284,44 +339,34 @@ async function start(root) {
     for (const j of jobs) { j.t += dt * 1000; const k = Math.min(1, j.t / j.ms); j.fn(k); if (k >= 1) { jobs.delete(j); j.res(); } }
     const still = calm || root.classList.contains('still');
     if (!drag) { S.turn += S.vel * dt; const idle = !still && now - S.touched > 2500 ? .16 * Math.cos(now / 2600) : 0; S.vel += (idle - S.vel) * (1 - Math.exp(-dt * 2.2)); }
+    S.at = calm || Math.abs(S.goal - S.at) < 1e-4 ? S.goal : S.at + (S.goal - S.at) * (1 - Math.exp(-dt * 6)); follow(); lens();
     table.rotation.y = S.turn; FU.uTurn.value = S.turn;
     if (!still) items[S.i].userData.spin(dt * (1 - .75 * S.open));
     pose(); light();
-    const a = S.phi, far = dist * (wide ? 1 : 1 + .24 * ease(S.open)); cam.position.set(Math.sin(a) * far, 1.55, Math.cos(a) * far); cam.lookAt(0, 1.2, 0);
+    const a = S.phi, far = dist * (1 + (wide ? .1 : .32) * ease(S.open)); cam.position.set(Math.sin(a) * far, 1.55, Math.cos(a) * far); cam.lookAt(0, 1.2, 0);
     sign.position.set(-Math.sin(a) * 3, sign.userData.y + .15 * (1 - S.sign), -Math.cos(a) * 3); sign.rotation.y = a; sign.visible = S.sign > .01;
-    renderer.render(scene, cam);
-    if (on && (!still || jobs.size || drag || Math.abs(S.vel) > .002)) raf = requestAnimationFrame(frame);
+    cam.updateMatrixWorld(); name(); renderer.render(scene, cam);
+    if (on && (!still || S.at !== S.goal || jobs.size || drag || Math.abs(S.vel) > .002)) raf = requestAnimationFrame(frame);
   }
   const wake = () => { if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   const paint = () => { if (!raf) { last = performance.now(); frame(last); } };
 
-  /* interface */
-  const q = s => box.querySelector(s), tab = [...box.querySelectorAll('[data-go]')], open = q('.open');
+  /* interface: every control only moves the page, so the scroll stays the single source of truth */
   const labels = () => {
     tab.forEach((b, i) => b.setAttribute('aria-pressed', i === S.i));
     box.querySelectorAll('[data-card]').forEach(c => { c.hidden = c.dataset.card !== order[S.i]; });
-    open.setAttribute('aria-pressed', !!S.to);
   };
-  const arrive = async () => {
-    items.forEach((g, i) => { g.visible = i === S.i; }); S.open = 1; S.to = 0; place(); labels();
-    // the part comes together as the lamp lights up
-    await Promise.all([tween(1100, k => { S.power = ease(k); }), tween(1500, k => { S.open = 1 - k; }), tween(1300, k => { S.sign = ease(k); })]);
-  };
-  async function go(i) {
-    i = (i + order.length) % order.length; if (S.busy || i === S.i) return; S.busy = true;
-    const dir = (i - S.i + order.length) % order.length === order.length - 1 ? -1 : 1, p = S.power, s = S.sign;
-    const swing = tween(1500, k => { S.phi = dir * TAU * ease(k); });
-    await tween(520, k => { S.power = p * (1 - k); S.sign = s * Math.max(0, 1 - k * 1.6); });
-    S.i = i; S.turn = -.62; S.vel = 0;
-    await Promise.all([swing, arrive()]); S.phi = 0; S.busy = false; paint(); box.dataset.ready = +box.dataset.ready + 1;
-  }
+  const jump = at => { const r = tour.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + at / END * (r.height - box.offsetHeight), behavior: calm ? 'auto' : 'smooth' }); };
+  const go = i => jump(HEAD + clamp(i, 0, order.length - 1) * SPAN + .5);
   tab.forEach((b, i) => b.addEventListener('click', () => go(i)));
-  q('.prevp').addEventListener('click', () => go(S.i - 1)); q('.nextp').addEventListener('click', () => go(S.i + 1));
-  open.addEventListener('click', () => { if (S.busy) return; S.to = 1 - S.to; labels(); const from = S.open, to = S.to; tween(900, k => { S.open = mix(from, to, k); }).then(paint); });
+  q('.prevp').addEventListener('click', () => go(S.i - 1)); q('.nextp').addEventListener('click', () => S.i === order.length - 1 ? jump(END * 1.0 + .9) : go(S.at < HEAD ? 0 : S.i + 1));
+  opener.addEventListener('click', () => jump(HEAD + S.i * SPAN + (openNow ? -.02 : .5)));
+  root.querySelectorAll('a[href^="#products"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(0); }));
+  addEventListener('scroll', () => { readScroll(); if (S.at !== S.goal) wake(); }, { passive: true });
   root.querySelectorAll('.motion').forEach(b => b.addEventListener('click', () => setTimeout(wake)));
   let drag = null;
   canvas.addEventListener('pointerdown', e => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); canvas.classList.add('grab'); wake(); });
-  canvas.addEventListener('pointermove', e => { if (drag === null) return; const d = (e.clientX - drag) * .008; drag = e.clientX; S.turn += d; S.vel = d * 50; S.touched = performance.now(); q('.hint').classList.add('gone'); });
+  canvas.addEventListener('pointermove', e => { if (drag === null) return; const d = (e.clientX - drag) * .008; drag = e.clientX; S.turn += d; S.vel = d * 50; S.touched = performance.now(); });
   const up = () => { drag = null; canvas.classList.remove('grab'); wake(); };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   new ResizeObserver(() => { size(); paint(); }).observe(box);
@@ -329,8 +374,10 @@ async function start(root) {
   document.addEventListener('visibilitychange', () => { const r = box.getBoundingClientRect(); on = !document.hidden && r.bottom > 0 && r.top < innerHeight; if (on) wake(); });
 
   (async () => {
-    size(); labels(); items.forEach(g => { g.visible = true; }); renderer.compile(scene, cam); items.forEach((g, i) => { g.visible = i === 0; });
-    on = true; S.busy = true; box.classList.add('ready'); await arrive(); S.busy = false; paint(); box.dataset.ready = '1';
+    root.classList.add('has3d'); size(); labels(); items.forEach(g => { g.visible = true; }); renderer.compile(scene, cam); items.forEach((g, i) => { g.visible = i === S.i; });
+    readScroll(); S.at = S.goal; on = true; box.classList.add('ready');
+    // the first part comes together as the lamp lights up
+    await tween(1600, k => { S.intro = k; }); paint(); box.dataset.ready = '1';
   })();
 }
 // a view starts its hall the first time it is on screen

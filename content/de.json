@@ -172,6 +172,23 @@
   "open": "Teil öffnen",
   "prev": "Vorheriges Produkt",
   "next": "Nächstes Produkt",
-  "drag": "Ziehen, um das Teil zu drehen"
+  "drag": "Ziehen, um das Teil zu drehen",
+  "parts": {
+   "lip": "Dichtlippe",
+   "case": "Versteifungsring",
+   "spring": "Zugfeder",
+   "shaft": "Welle",
+   "cover": "Dichtscheibe 2RS",
+   "inner": "Innenring",
+   "balls": "Kugeln und Käfig",
+   "outer": "Außenring",
+   "loop": "Riemen mit sechs Rippen",
+   "wheel": "Riemenscheiben",
+   "gasket": "Dichtring",
+   "plate": "Gewindeplatte",
+   "paper": "Filterpapier",
+   "can": "Gehäuse"
+  },
+  "scroll": "Scrollen, um das Teil zu öffnen"
  }
 }

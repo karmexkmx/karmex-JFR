@@ -172,6 +172,23 @@
   "open": "Ouvrir la pièce",
   "prev": "Produit précédent",
   "next": "Produit suivant",
-  "drag": "Faites glisser pour tourner la pièce"
+  "drag": "Faites glisser pour tourner la pièce",
+  "parts": {
+   "lip": "Lèvre en caoutchouc",
+   "case": "Armature en acier",
+   "spring": "Ressort",
+   "shaft": "Arbre",
+   "cover": "Joint 2RS",
+   "inner": "Bague intérieure",
+   "balls": "Billes et cage",
+   "outer": "Bague extérieure",
+   "loop": "Courroie à six nervures",
+   "wheel": "Poulies",
+   "gasket": "Joint",
+   "plate": "Plaque filetée",
+   "paper": "Papier filtrant",
+   "can": "Boîtier"
+  },
+  "scroll": "Faites défiler pour ouvrir la pièce"
  }
 }

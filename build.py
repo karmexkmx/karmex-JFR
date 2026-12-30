@@ -81,6 +81,7 @@ def view(l, preview=False):
     opts = "".join(f'<option value="{k}">{e(t["products"][k]["n"])}</option>' for k in FAMILIES) + f'<option value="other">{e(t["brands"]["other"])}</option>'
     brands = "".join(f'<div><dt>{e(g)}</dt><dd>' + "".join(f'<button type="button" dir="ltr" data-brand="{k}">{b}</button>' for b in bs) + "</dd></div>" for g, (k, bs) in zip(t["brands"]["g"], BRANDS))
     cards = "".join(f'<div class="card" data-card="{k}"{"" if k == "seal" else " hidden"}>' + ('<div class="ref">' + "".join(f'<div><b>{a}</b><span dir="auto">{e(s)}</span></div>' for a, s in zip(REFS[k], t["products"][k]["s"])) + "</div>" if k in REFS else f'<p class="kindline">{e(", ".join(t["filterlist"]) if l != "ar" else "، ".join(t["filterlist"]))}</p>') + "</div>" for k in FAMILIES)
+    abouts = "".join(f'<div class="about" data-about="{k}"><h2>{e(t["products"][k]["n"])}</h2><p>{e(t["products"][k]["t"])}</p><a class="btn" href="#{aid("quote")}" data-ask="{k}">{e(t["ask"])}</a></div>' for k in FAMILIES)
     tabs = "".join(f'<button type="button" data-go="{k}" aria-pressed="{"true" if k == "seal" else "false"}">{e(t["products"][k]["n"])}</button>' for k in FAMILIES)
     data = json.dumps({**t["msg"], "qty": f["qty"]}, ensure_ascii=False).replace("<", "\\u003c")
     return f'''<div class="site" lang="{l}" dir="{t["dir"]}"{" hidden" if preview and l != "fr" else ""}>
@@ -91,13 +92,13 @@ def view(l, preview=False):
 <div class="lang" role="group" aria-label="{e(t["langs"])}">{langs}</div>
 </div></header>
 <main id="{aid("main")}">
-<section class="hall dark" data-names='{e(json.dumps({k: t["products"][k]["n"] for k in FAMILIES}, ensure_ascii=False))}'>
-<div class="still-part">{icon("seal")}</div><canvas aria-hidden="true"></canvas>
+<div class="tour"><section class="hall dark" data-parts='{e(json.dumps(t["hall"]["parts"], ensure_ascii=False))}' data-names='{e(json.dumps({k: t["products"][k]["n"] for k in FAMILIES}, ensure_ascii=False))}'>
+<div class="still-part">{icon("seal")}</div><canvas aria-hidden="true"></canvas><div class="marks" aria-hidden="true"><svg></svg></div>
 <div class="in"><div class="say"><h1>{e(t["h1"])}</h1>
-<div class="acts"><a class="btn" href="#{aid("quote")}">{e(t["cta1"])}</a><a class="btn alt" href="#{aid("products")}">{e(t["cta2"])}</a></div></div>
-<div class="desk"><p class="hint">{e(t["hall"]["drag"])}</p>{cards}
+<div class="acts"><a class="btn" href="#{aid("quote")}">{e(t["cta1"])}</a><a class="btn alt" href="#{aid("products")}">{e(t["cta2"])}</a></div></div>{abouts}
+<div class="desk"><p class="hint">{e(t["hall"]["scroll"])}</p>{cards}
 <div class="tools"><button class="round prevp" type="button" aria-label="{e(t["hall"]["prev"])}" title="{e(t["hall"]["prev"])}">{ARROW}</button><button class="open" type="button" aria-pressed="false">{e(t["hall"]["open"])}</button><button class="round nextp" type="button" aria-label="{e(t["hall"]["next"])}" title="{e(t["hall"]["next"])}">{ARROW}</button><button class="motion" type="button" aria-label="{e(t["motion"][0])}" title="{e(t["motion"][0])}" data-off="{e(t["motion"][1])}"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="pa" d="M4 3h4v14H4zM12 3h4v14h-4z" fill="currentColor"/><path class="pl" d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button></div></div>
-<div class="tabs">{tabs}</div></div></section>
+<div class="tabs">{tabs}</div></div></section></div>
 <section class="lede light"><div class="in"><p>{e(t["lead"])}</p></div></section>
 <section class="origin light"><div class="in"><h2>{e(t["origin"]["h"])}</h2><dl>{"".join(f"<div><dt>{e(a)}</dt><dd>{e(x)}</dd></div>" for a, x in t["origin"]["s"])}</dl></div></section>
 <section class="products light" id="{aid("products")}"><div class="in"><h2>{e(t["ph"])}</h2><p class="intro">{e(t["pl"])}</p><div class="rows">{rows}</div></div></section>

@@ -172,6 +172,23 @@
   "open": "Open the part",
   "prev": "Previous product",
   "next": "Next product",
-  "drag": "Drag to turn the part"
+  "drag": "Drag to turn the part",
+  "parts": {
+   "lip": "Rubber lip",
+   "case": "Steel case",
+   "spring": "Spring",
+   "shaft": "Shaft",
+   "cover": "2RS seal",
+   "inner": "Inner ring",
+   "balls": "Balls and cage",
+   "outer": "Outer ring",
+   "loop": "Six-rib belt",
+   "wheel": "Pulleys",
+   "gasket": "Gasket",
+   "plate": "Threaded plate",
+   "paper": "Filter paper",
+   "can": "Can"
+  },
+  "scroll": "Scroll to open the part"
  }
 }

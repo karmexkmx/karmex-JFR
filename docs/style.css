@@ -246,3 +246,34 @@ fieldset{border:0;margin:0;padding:0}
 .tabs button{padding:0;font-size:16px;text-align:center}
 }
 .hall .btn.alt:not(:hover){background:rgba(8,7,7,.6)}
+
+/* tour: the hall stays on screen while the page scrolls and opens each part in turn */
+.tour{position:relative;background:#030303}
+.has3d .tour{height:470vh}
+.has3d .hall{position:sticky;top:0}
+.has3d .products{display:none}
+.marks{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.marks svg{position:absolute;inset:0;width:100%;height:100%}
+.marks path{fill:none;stroke:#F4F3F1;stroke-width:1.25}
+.marks circle{fill:#F4F3F1}
+.marks span{position:absolute;left:0;top:0;padding:0 4px;background:rgba(3,3,3,.72);color:#fff;font:600 19px/26px var(--head);white-space:nowrap;opacity:0}
+.hall .say,.hall .about{grid-area:1/1}
+.hall .about{opacity:0;visibility:hidden;max-width:360px}
+.hall .about h2{font-size:clamp(30px,3.2vw,44px)}
+.hall .about p{margin:12px 0 20px;color:#D3D5D9;font-size:16px}
+.hall .about+.about,.hall .about{align-self:end}
+.hall .desk{grid-area:1/2}
+@media(max-width:860px){
+.has3d .tour{height:430vh}
+.hall .desk{grid-area:2/1}
+.hall .hint{display:block;text-align:center;font-size:14px}
+.marks span{font-size:16px;line-height:22px}
+.hall .about{max-width:none}
+.hall .about h2{font-size:26px}
+.hall .about p{margin:6px 0 0;font-size:15px;line-height:1.45}
+.hall .about .btn{display:none}
+}
+.hall::after{content:"";position:absolute;inset:auto 0 0;height:52%;background:linear-gradient(0deg,rgba(3,3,3,.86),rgba(3,3,3,.6) 45%,rgba(3,3,3,0));pointer-events:none}
+.hall .in{z-index:1}
+/* see-through on purpose: an opaque bar over the canvas makes some browsers drop a strip of the 3D picture */
+@media(max-width:860px){.bar{background:rgba(3,3,3,.94)}}
