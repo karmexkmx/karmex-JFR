@@ -122,7 +122,7 @@ fieldset{border:0;margin:0;padding:0}
 @media(max-width:700px){.brands dl div{grid-template-columns:minmax(0,1fr)}}
 
 /* origin and measure */
-.origin,.measure{background:var(--white)}
+.origin{background:var(--white)}
 .origin .in{padding-block:clamp(48px,6vw,76px)}
 .origin dl,.measure dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,4vw,56px)}
 .origin dl{margin-top:30px}
@@ -185,3 +185,64 @@ fieldset{border:0;margin:0;padding:0}
 .live .met .ref b::after{transform:none}
 .item.new{animation:arrive .3s ease-out}
 @media(prefers-reduced-motion:reduce){.spin,.run,.flow,.item.new{animation:none}.live .ref b::after{transform:none;transition:none}.motion{display:none}}
+
+/* hall: the 3D room fills the first screen, the header floats over it */
+.site{position:relative}
+.top{position:absolute;inset:0 0 auto;z-index:3;background:none}
+.hall{position:relative;height:100svh;min-height:640px;max-height:1100px;overflow:hidden;background:#030303}
+.hall canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .6s}
+.hall.ready canvas{opacity:1}
+.hall canvas.grab{cursor:grabbing}
+.still-part{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .3s}
+.still-part svg{width:min(60vw,420px)}
+.hall.ready .still-part{opacity:0}
+.hall .in{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto;gap:22px 40px;align-items:end;padding-block:0 22px;pointer-events:none}
+.hall :is(a,button){pointer-events:auto}
+.hall h1{font-size:clamp(32px,3.7vw,50px);max-width:8.4em}
+.hall .acts{margin-top:24px}
+.desk{justify-self:end;width:min(100%,350px);display:grid;gap:14px}
+.hint{font-size:15px;color:#C9CCD1;transition:opacity .5s}
+.hint.gone{opacity:0}
+.card[hidden]{display:none}
+.card .ref{justify-content:space-between}
+.card .ref b{font-size:44px}
+.card .ref b::after{border-color:#8A8F98;height:7px}
+.card .ref span{color:#C9CCD1}
+.kindline{font:700 28px/1.25 var(--head)}
+.live .card .ref b::after{transform:none}
+.tools{display:flex;gap:8px;align-items:center}
+.tools button{height:48px;border:1px solid #6a6f78;background:rgba(8,7,7,.6);color:var(--white);cursor:pointer}
+.tools button:hover,.tools .open[aria-pressed=true]{background:var(--white);color:var(--black);border-color:var(--white)}
+.tools .open{flex:1;padding:0 18px;font:600 19px var(--head)}
+.tools .round,.tools .motion{position:static;width:48px;margin:0;display:grid;place-items:center}
+.round svg{width:20px}
+.prevp svg,[dir=rtl] .nextp svg{transform:scaleX(-1)}
+[dir=rtl] .prevp svg{transform:none}
+.tabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #4a4e55}
+.tabs button{min-height:54px;margin-top:-1px;padding:0 6px 0 0;border:0;border-top:3px solid transparent;background:none;color:#B4B8BF;font:600 19px/1.15 var(--head);text-align:start;cursor:pointer}
+.tabs button:hover{color:#fff}
+.tabs button[aria-pressed=true]{color:#fff;border-color:#fff}
+.lede .in{padding-block:clamp(40px,5vw,64px)}
+.lede p{max-width:34em;font:600 clamp(23px,2.5vw,32px)/1.35 var(--head);text-wrap:pretty}
+/* measure, next to the drawing that follows the figures */
+.measure .in{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center}
+.measure .intro{color:#D3D5D9}
+.measure dl{grid-template-columns:minmax(0,1fr);gap:0;margin-top:26px}
+.measure dl div{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:start;padding-block:16px;border-top:1px solid #4a4e55}
+.measure dt b{margin:0;font-size:50px;line-height:1;color:#fff}
+.measure dd{margin:0;color:#D3D5D9}
+.measure dd strong{display:block;font:600 21px/1.3 var(--head);color:#fff}
+.brands{background:#fff}
+.brands .intro,.brands dt,.brands .note{color:#4a4e55}
+.brands dl,.brands dl div{border-color:#C9CCD1}
+@media(max-width:1000px){.measure .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){
+.hall{height:calc(100svh - 0px);min-height:690px}
+.hall .in{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto auto;gap:14px;padding-bottom:84px}
+.hall .say{align-self:end}.hall h1{font-size:clamp(28px,8.2vw,40px)}
+.hall .acts,.hall .hint,.hall .card{display:none}
+.desk{width:100%}
+.tabs{grid-template-columns:repeat(4,auto);justify-content:space-between}
+.tabs button{padding:0;font-size:16px;text-align:center}
+}
+.hall .btn.alt:not(:hover){background:rgba(8,7,7,.6)}

@@ -167,5 +167,11 @@
  "motion": [
   "Pause animation",
   "Play animation"
- ]
+ ],
+ "hall": {
+  "open": "Open the part",
+  "prev": "Previous product",
+  "next": "Next product",
+  "drag": "Drag to turn the part"
+ }
 }

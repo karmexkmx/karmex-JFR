@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the KARMEX site: content/*.json + src/* -> docs/ (GitHub Pages) and preview.html.
 Run: python3 build.py"""
-import json, math, pathlib
+import json, math, pathlib, subprocess
 from html import escape as e
 
 ROOT = pathlib.Path(__file__).parent
@@ -19,6 +19,7 @@ BASE = "https://karmexkmx.github.io/karmex-site/"  # change here when a domain i
 # (family in the request form, brands), same order as "brands.g" in content/*.json
 BRANDS = [("seal", ["Corteco", "Elring", "Victor Reinz"]), ("bearing", ["SKF", "SNR", "NTN", "Fersa"]),
           ("belt", ["ContiTech", "Gates", "Hutchinson"]), ("filter", ["MANN-FILTER", "UFI"]), ("other", ["Valeo", "AS-PL", "Meyle"])]
+ARROW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
 FAMILIES = ["seal", "bearing", "belt", "filter"]
 
 
@@ -79,6 +80,8 @@ def view(l, preview=False):
     fld = lambda k, cls, x="": f'<label class="{cls}">{e(f[k])}<input id="{aid("f-" + k)}" data-f="{k}" data-l="{e(f[k])}" {x}></label>'
     opts = "".join(f'<option value="{k}">{e(t["products"][k]["n"])}</option>' for k in FAMILIES) + f'<option value="other">{e(t["brands"]["other"])}</option>'
     brands = "".join(f'<div><dt>{e(g)}</dt><dd>' + "".join(f'<button type="button" dir="ltr" data-brand="{k}">{b}</button>' for b in bs) + "</dd></div>" for g, (k, bs) in zip(t["brands"]["g"], BRANDS))
+    cards = "".join(f'<div class="card" data-card="{k}"{"" if k == "seal" else " hidden"}>' + ('<div class="ref">' + "".join(f'<div><b>{a}</b><span dir="auto">{e(s)}</span></div>' for a, s in zip(REFS[k], t["products"][k]["s"])) + "</div>" if k in REFS else f'<p class="kindline">{e(", ".join(t["filterlist"]) if l != "ar" else "، ".join(t["filterlist"]))}</p>') + "</div>" for k in FAMILIES)
+    tabs = "".join(f'<button type="button" data-go="{k}" aria-pressed="{"true" if k == "seal" else "false"}">{e(t["products"][k]["n"])}</button>' for k in FAMILIES)
     data = json.dumps({**t["msg"], "qty": f["qty"]}, ensure_ascii=False).replace("<", "\\u003c")
     return f'''<div class="site" lang="{l}" dir="{t["dir"]}"{" hidden" if preview and l != "fr" else ""}>
 <a class="skip" href="#{aid("main")}">{e(t["skip"])}</a>
@@ -88,18 +91,22 @@ def view(l, preview=False):
 <div class="lang" role="group" aria-label="{e(t["langs"])}">{langs}</div>
 </div></header>
 <main id="{aid("main")}">
-<section class="hero dark"><div class="in">
-<div><h1>{e(t["h1"])}</h1><p class="lead">{e(t["lead"])}</p>
+<section class="hall dark" data-names='{e(json.dumps({k: t["products"][k]["n"] for k in FAMILIES}, ensure_ascii=False))}'>
+<div class="still-part">{icon("seal")}</div><canvas aria-hidden="true"></canvas>
+<div class="in"><div class="say"><h1>{e(t["h1"])}</h1>
 <div class="acts"><a class="btn" href="#{aid("quote")}">{e(t["cta1"])}</a><a class="btn alt" href="#{aid("products")}">{e(t["cta2"])}</a></div></div>
-<div class="draw"><svg viewBox="0 0 720 440" role="img" aria-label="{e(dr["alt"])}" direction="ltr"><g class="fixed"></g><g class="shaft"><g class="spin slow"><path d="M-.13 -1V-.76H.13V-1" fill="#080707" stroke="#F4F3F1" stroke-width="3"/><circle r=".16" fill="none" stroke="#8A8F98" stroke-width="2"/><path d="M-.3 0H.3M0 -.3V.3" stroke="#8A8F98" stroke-width="2"/></g></g></svg>
-<fieldset class="dims"><legend>{e(dr["title"])} (mm)</legend><button class="motion" type="button" aria-label="{e(t["motion"][0])}" title="{e(t["motion"][0])}" data-off="{e(t["motion"][1])}"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="pa" d="M4 3h4v14H4zM12 3h4v14h-4z" fill="currentColor"/><path class="pl" d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button>{dim("d", 35)}{dim("D", 52)}{dim("b", 7)}</fieldset>
-<p class="err" role="alert" hidden>{e(dr["err"])}</p>
-<button class="btn" type="button" data-seal>{e(dr["go"])}</button></div>
-</div></section>
+<div class="desk"><p class="hint">{e(t["hall"]["drag"])}</p>{cards}
+<div class="tools"><button class="round prevp" type="button" aria-label="{e(t["hall"]["prev"])}" title="{e(t["hall"]["prev"])}">{ARROW}</button><button class="open" type="button" aria-pressed="false">{e(t["hall"]["open"])}</button><button class="round nextp" type="button" aria-label="{e(t["hall"]["next"])}" title="{e(t["hall"]["next"])}">{ARROW}</button><button class="motion" type="button" aria-label="{e(t["motion"][0])}" title="{e(t["motion"][0])}" data-off="{e(t["motion"][1])}"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="pa" d="M4 3h4v14H4zM12 3h4v14h-4z" fill="currentColor"/><path class="pl" d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button></div></div>
+<div class="tabs">{tabs}</div></div></section>
+<section class="lede light"><div class="in"><p>{e(t["lead"])}</p></div></section>
 <section class="origin light"><div class="in"><h2>{e(t["origin"]["h"])}</h2><dl>{"".join(f"<div><dt>{e(a)}</dt><dd>{e(x)}</dd></div>" for a, x in t["origin"]["s"])}</dl></div></section>
 <section class="products light" id="{aid("products")}"><div class="in"><h2>{e(t["ph"])}</h2><p class="intro">{e(t["pl"])}</p><div class="rows">{rows}</div></div></section>
-<section class="brands dark" id="{aid("brands")}"><div class="in"><h2>{e(t["brands"]["h"])}</h2><p class="intro">{e(t["brands"]["p"])}</p><dl>{brands}</dl><p class="note">{e(t["brands"]["note"])}</p></div></section>
-<section class="measure light"><div class="in"><div><h2>{e(t["measure"]["h"])}</h2><p class="intro">{e(t["measure"]["p"])}</p></div><dl>{"".join(f'<div><dt><b dir="ltr">{a}</b>{e(n)}</dt><dd>{e(x)}</dd></div>' for a, n, x in t["measure"]["s"])}</dl></div></section>
+<section class="measure dark" id="{aid("measure")}"><div class="in"><div><h2>{e(t["measure"]["h"])}</h2><p class="intro">{e(t["measure"]["p"])}</p><dl>{"".join(f'<div><dt><b dir="ltr">{a}</b></dt><dd><strong>{e(n)}</strong>{e(x)}</dd></div>' for a, n, x in t["measure"]["s"])}</dl></div>
+<div class="draw"><svg viewBox="0 0 720 440" role="img" aria-label="{e(dr["alt"])}" direction="ltr"><g class="fixed"></g><g class="shaft"><g class="spin slow"><path d="M-.13 -1V-.76H.13V-1" fill="#080707" stroke="#F4F3F1" stroke-width="3"/><circle r=".16" fill="none" stroke="#8A8F98" stroke-width="2"/><path d="M-.3 0H.3M0 -.3V.3" stroke="#8A8F98" stroke-width="2"/></g></g></svg>
+<fieldset class="dims"><legend>{e(dr["title"])} (mm)</legend>{dim("d", 35)}{dim("D", 52)}{dim("b", 7)}</fieldset>
+<p class="err" role="alert" hidden>{e(dr["err"])}</p>
+<button class="btn" type="button" data-seal>{e(dr["go"])}</button></div></div></section>
+<section class="brands light" id="{aid("brands")}"><div class="in"><h2>{e(t["brands"]["h"])}</h2><p class="intro">{e(t["brands"]["p"])}</p><dl>{brands}</dl><p class="note">{e(t["brands"]["note"])}</p></div></section>
 <section class="quote dark" id="{aid("quote")}"><div class="in">
 <div><h2>{e(t["qh"])}</h2><p class="intro">{e(t["ql"])}</p><ol class="steps">{"".join(f"<li>{e(s)}</li>" for s in t["steps"])}</ol></div>
 <div class="form">
@@ -138,6 +145,8 @@ CSS_SITE = FONTS + CSS.replace('--head:"Cairo",Arial', '--head:"Cairo","Barlow S
 docs = ROOT / "docs"
 (docs / "style.css").write_text(CSS_SITE, "utf-8")
 (docs / "app.js").write_text(JS, "utf-8")
+# three.js and the hall go out as one small file (needs Node: npm install)
+subprocess.run(["npx", "esbuild", "src/hall.js", "--bundle", "--minify", "--format=esm", "--outfile=docs/hall.js", "--log-level=warning"], cwd=ROOT, check=True)
 (docs / "favicon.svg").write_text(LOGO_FILE.replace("<svg ", '<svg style="background:#080707" ', 1).replace('viewBox="0 0 2800 1252"', 'viewBox="-200 -1100 3200 3200"'), "utf-8")
 (docs / ".nojekyll").write_text("")
 for l in LANGS:
@@ -153,6 +162,7 @@ for l in LANGS:
 <body>
 {SPRITE}{view(l)}
 <script src="{up}app.js"></script>
+<script type="module" src="{up}hall.js"></script>
 </body></html>''', "utf-8")
 
 urls = "".join(f"<url><loc>{BASE}{T[l]['path']}</loc></url>" for l in LANGS)
@@ -166,9 +176,11 @@ const show=()=>{const h=location.hash.slice(1),v=views.find(x=>x.lang===h)||view
 addEventListener('hashchange',show);show();}'''
 (ROOT / "preview.html").write_text(f'''<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Site KARMEX</title><meta name="claude:search" content="Company website for KARMEX, an automotive parts distributor in Algeria, in French, Arabic, English and German. Shows oil seals, bearings, belts and filters, an oil seal drawing that follows typed dimensions, and a price request that opens WhatsApp. Black, off-white and blue.">
+<title>Site KARMEX 3D</title><meta name="claude:search" content="Company website for KARMEX, an automotive parts distributor in Algeria, in French, Arabic, English and German. Shows oil seals, bearings, belts and filters, a 3D hall where an oil seal, bearing, belt and filter turn and come apart, an oil seal drawing that follows typed dimensions, and a price request that opens WhatsApp. Black, off-white and blue.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
 <style>{CSS}</style></head><body>
 {SPRITE}{"".join(view(l, True) for l in LANGS)}
-<script>{JS}{SWITCH}</script></body></html>''', "utf-8")
+<script>{JS}{SWITCH}</script>
+<script type="importmap">{{"imports":{{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}}}</script>
+<script type="module">{(ROOT / "src/hall.js").read_text("utf-8")}</script></body></html>''', "utf-8")
 print("ok")

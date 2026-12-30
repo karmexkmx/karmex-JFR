@@ -167,5 +167,11 @@
  "motion": [
   "Arrêter l’animation",
   "Relancer l’animation"
- ]
+ ],
+ "hall": {
+  "open": "Ouvrir la pièce",
+  "prev": "Produit précédent",
+  "next": "Produit suivant",
+  "drag": "Faites glisser pour tourner la pièce"
+ }
 }
