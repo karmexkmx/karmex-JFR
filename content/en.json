@@ -169,7 +169,7 @@
   "Play animation"
  ],
  "hall": {
-  "open": "Open the part",
+  "open": "Open the part", "close": "Close the part",
   "prev": "Previous product",
   "next": "Next product",
   "drag": "Drag to turn the part",

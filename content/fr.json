@@ -169,7 +169,7 @@
   "Relancer l’animation"
  ],
  "hall": {
-  "open": "Ouvrir la pièce",
+  "open": "Ouvrir la pièce", "close": "Fermer la pièce",
   "prev": "Produit précédent",
   "next": "Produit suivant",
   "drag": "Faites glisser pour tourner la pièce",

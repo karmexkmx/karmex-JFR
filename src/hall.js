@@ -224,13 +224,13 @@ const floorShader = {
 
 /* ── one hall per page view ── */
 async function start(root) {
-  const fonts = Promise.all([document.fonts.load('700 100px "Barlow Semi Condensed"'), document.fonts.load('700 100px "Cairo"', 'ق')]);
+  const fonts = Promise.all([...[600, 700].flatMap(n => [document.fonts.load(`${n} 100px "Barlow Semi Condensed"`), document.fonts.load(`${n} 100px "Cairo"`, 'ق')])]);
   await Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).catch(() => {}); // lettering is drawn on the parts and the wall
   const canvas = root.querySelector('.hall canvas'), box = canvas.parentElement, rtl = root.dir === 'rtl';
-  const q = s => box.querySelector(s), tab = [...box.querySelectorAll('[data-go]')], abouts = [...box.querySelectorAll('[data-about]')], opener = q('.open'); let openNow = false;
+  const q = s => box.querySelector(s), tab = [...box.querySelectorAll('[data-go]')], abouts = [...box.querySelectorAll('[data-about]')], opener = q('.open'), says = [opener.textContent, opener.dataset.close]; let openNow = false;
   const names = JSON.parse(box.dataset.names), order = Object.keys(BUILD);
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch { return; } // the drawing under the canvas stays
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch { root.classList.add('no3d'); return; } // the drawing under the canvas stays
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x030303);
   scene.environment = environment(renderer);
@@ -270,10 +270,40 @@ async function start(root) {
     // copy: the headline first, then each product's own words
     const say = 1 - soft(-.12, .1, S.at - HEAD), about = S.at < HEAD ? 0 : soft(.04, .24, k ? v + .16 : v) * (i === k ? (lastOne ? 1 : 1 - soft(.8, .92, v)) : 0) + (i !== k ? soft(1.02, SPAN, v) * .4 : 0);
     fade(q('.say'), say); abouts.forEach((m, n) => fade(m, n === i ? Math.min(1, about) : 0)); fade(q('.hint'), 1 - soft(.02, .2, S.at));
-    if (openNow !== open > .5) { openNow = open > .5; opener.setAttribute('aria-pressed', openNow); }
+    if (openNow !== open > .5) { openNow = open > .5; opener.classList.toggle('on', openNow); opener.textContent = says[+openNow]; }
   }
   const fade = (el, v) => { v = v.toFixed(2); if (el.dataset.v === v) return; el.dataset.v = v; el.style.opacity = v; el.style.visibility = v > .01 ? 'visible' : 'hidden'; };
-  let wide = true, dist = 7, view = [0, 0];
+  // Where the part goes on screen, worked out from the text around it: between the two columns on a wide window, above
+  // the copy on a phone. There is one framing for the closed part and one for the open part; the scroll blends them.
+  // (The camera stands 1.55 high and looks at 1.2; the middle of a part is at 1.)
+  let wide = true, low = false, known = 0, dims = [1, 1], shut, spread, aside = 0, head = 26, step = 34;
+  function framing(top, bottom, room, units, cx, lean = 0) {
+    const [w, h] = dims, unit = Math.max(24, Math.min((bottom - top) / 2.2, room / units)), d = clamp(h / (unit * (wide ? .536 : .612)), 6, 10.5), half = h / (2 * d * unit); cx += lean * unit;
+    const y = h / 2 * (1 - Math.tan(Math.atan(-.55 / d) + Math.atan(.35 / d)) / half);
+    return { d, half, cx, unit, top: (top + bottom) / 2 - unit, ox: w / 2 - cx, oy: y - (top + bottom) / 2 };
+  }
+  // the height in the room that shows at screen line sy, at distance D from the camera
+  const heightAt = (sy, f, D) => 1.55 + D * Math.tan(Math.atan((1 - 2 * (sy + f.oy) / dims[1]) * f.half) - Math.atan(.35 / f.d));
+  // Making the tour longer or shorter, or hiding the product list, must not move what the visitor is looking at:
+  // the same moment of the tour, or the first section on screen after it.
+  function steady(change) {
+    const place = e => e.getBoundingClientRect(), t = place(tour), at = S.goal; if (t.top > -innerHeight / 2) return change();
+    const seen = t.bottom < innerHeight && [...root.querySelectorAll('main > section, footer')].map(e => [e, place(e)]).filter(([, r]) => r.height && r.bottom > 0);
+    change();
+    const keep = seen && seen.find(([e]) => e.offsetHeight), now = place(tour);
+    const move = keep ? place(keep[0]).top - keep[1].top : now.top + at / END * Math.max(0, now.height - box.offsetHeight);
+    if (Math.abs(move) > 1) scrollBy({ top: move, behavior: 'instant' });
+  }
+  // The keyboard and the address bar of a phone change the height alone: there, only a new width starts a new plan.
+  // A window too low for the tour (a phone on its side) keeps a plain opening, and the product list instead.
+  function plan() {
+    if (known === innerWidth && matchMedia('(pointer:coarse)').matches) return;
+    known = innerWidth;
+    steady(() => {
+      low = innerHeight < 480; root.classList.add('has3d'); root.classList.toggle('low', low); tour.style.height = '';
+      if (!low) tour.style.height = `${Math.round(box.offsetHeight * (innerWidth > 860 ? 4.7 : 4.3))}px`;
+    });
+  }
   const pose = () => {
     const g = items[S.i], k = ease(S.open);
     for (const [m, a, b] of g.userData.parts) m.position.set(...a.map((v, n) => mix(v, b[n], k)));
@@ -285,18 +315,43 @@ async function start(root) {
     scene.environmentIntensity = .02 + 1.0 * p; key.intensity = 1.6 * p; rim.intensity = 1.4 - .6 * p; FU.uP.value = p;
     letters.opacity = S.sign * .95;
   }
-  function size() {
-    const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75)); renderer.setSize(w, h, false);
-    wide = w > 860; R.lamp.visible = wide; cam.aspect = w / h; cam.fov = wide ? 30 : 34;
-    dist = clamp((wide ? 1.75 : 1.42) / (Math.tan(cam.fov * Math.PI / 360) * Math.min(cam.aspect, 1.15)), 7, 9.4);
-    // the part stands clear of the text: beside it on a wide screen, above it on a phone
-    view = wide ? [w * -.02 * (rtl ? -1 : 1), h * .1] : [0, h * .13];
-    dims = [w, h]; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); lens(); place();
+  // Sharpness steps down on a device that cannot keep up: smooth motion matters more here than fine pixels.
+  const LEVELS = small ? [[1.5, 512], [1.15, 384], [.85, 256]] : [[1.75, 1024], [1.25, 512], [1, 384], [.75, 256]];
+  let level = 0, frames = 0, spent = 0;
+  const sharpness = () => { renderer.setPixelRatio(Math.min(devicePixelRatio || 1, LEVELS[level][0])); renderer.setSize(...dims, false); floor.getRenderTarget().setSize(LEVELS[level][1], LEVELS[level][1]); };
+  function watch(ms) {
+    if (ms > 250) { frames = spent = 0; return; }
+    spent += ms; if (++frames < 45) return;
+    if (spent / frames > 38 && level < LEVELS.length - 1) { level++; sharpness(); }
+    frames = spent = 0;
   }
-  let dims = [1, 1];
-  // while a part is open the picture drops a little, which leaves room above it for the names
-  const lens = () => { const [w, h] = dims; cam.setViewOffset(w, h, view[0], view[1] - h * (wide ? .115 : .07) * S.named, w, h); cam.updateProjectionMatrix(); };
+  function size() {
+    plan();
+    const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+    dims = [w, h]; wide = w > 860; cam.aspect = w / h; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); sharpness();
+    for (const k in tags) tags[k].w = 0;
+    // the filter keeps its names beside it: on a phone the two are centred together
+    aside = wide ? 0 : (34 + Math.max(...items.find(g => g.userData.upright).userData.tags.map(([k]) => tag(k).el.offsetWidth))) / (rtl ? -2 : 2);
+    const from = box.getBoundingClientRect(), at = el => { const r = el.getBoundingClientRect(); return { l: r.left - from.left, r: r.right - from.left, t: r.top - from.top }; };
+    const nav = root.querySelector('.top').offsetHeight, words = abouts.map(at), tabs = at(q('.tabs')).t, desk = at(q('.desk'));
+    R.lamp.visible = wide && !low && h >= 680;
+    step = wide ? (h < 640 ? 29 : 34) : (h < 600 ? 23 : 27); head = R.lamp.visible ? 90 : 26;
+    const stairs = head + 3 * step + (wide ? 34 : 22);
+    if (low) shut = spread = framing(nav + 4, h - (wide ? 24 : 84), w * .4, 2.3, w * (rtl ? .32 : .68));
+    else if (wide) {
+      const l = rtl ? desk.r : Math.max(...words.map(r => r.r)), r = rtl ? Math.min(...words.map(r => r.l)) : desk.l, cx = (l + r) / 2;
+      shut = framing(nav + 30, tabs - 44, Math.min(r - l, h * .6), 2.3, cx); spread = framing(stairs, tabs - 40, r - l + 6, 3.1, cx, .09); // opened parts reach a little further to the left
+    } else {
+      shut = framing(nav + 34, at(q('.say')).t - 12, w * .9, 2.3, w / 2); spread = framing(stairs, Math.min(...words.map(r => r.t)) - 10, w * .97, 3.15, w / 2, .09);
+    }
+    // the lamp hangs just inside the top of the picture once a part is open, and never behind the menu
+    R.lamp.position.y = Math.max(heightAt(58, spread, spread.d + 2.3), heightAt(-14, shut, shut.d + 2.3));
+    place();
+  }
+  const lens = () => {
+    const [w, h] = dims, k = ease(S.named); cam.fov = Math.atan(mix(shut.half, spread.half, k)) * 360 / Math.PI;
+    cam.setViewOffset(w, h, mix(shut.ox, spread.ox + (items[S.i].userData.upright ? aside : 0), k), mix(shut.oy, spread.oy, k), w, h); cam.updateProjectionMatrix();
+  };
   // names on leader lines: a staircase above parts that open along their axis, a column beside the filter
   const parts = JSON.parse(box.dataset.parts), marks = q('.marks'), svg = marks.querySelector('svg'), tags = {}, V = new THREE.Vector3();
   const tag = k => tags[k] ||= (() => {
@@ -313,29 +368,30 @@ async function start(root) {
         else { V.set(m.position.x + (k === 'loop' ? out : 0), m.position.y + up, m.position.z); table.updateMatrixWorld(); g.localToWorld(V); }
         V.project(cam); return { t, x: (V.x / 2 + .5) * w, y: (.5 - V.y / 2) * h };
       });
-      const step = wide ? 34 : 27, head = wide ? 118 : 118;
       if (g.userData.upright) {
         const x = rtl ? Math.min(...pts.map(p => p.x)) - (wide ? 70 : 24) : Math.max(...pts.map(p => p.x)) + (wide ? 70 : 24);
-        for (const p of pts) set(p, `M${p.x} ${p.y}H${x}`, rtl ? x - 10 - p.t.w : x + 10, p.y - 13, a);
+        // from the top down; names that would touch move apart, and their lines slant to follow
+        const gap = wide ? 29 : 24, half = wide ? 13 : 11, bend = x - (rtl ? -14 : 14); let floorY = 1e9;
+        pts.sort((p, q) => q.y - p.y).forEach(p => { const y = floorY = Math.min(p.y, floorY - gap); set(p, `M${p.x} ${p.y}L${bend} ${y}H${x}`, rtl ? x - 10 - p.t.w : x + 10, y - half, a); });
       } else {
         // the name furthest from the reading direction sits highest, so no line crosses a word
         pts.sort((p, q) => rtl ? q.x - p.x : p.x - q.x);
         const low = Math.min(...pts.map(p => p.y)) - (wide ? 30 : 16), top = Math.max(head, low - step * (pts.length - 1));
-        pts.forEach((p, n) => { const y = top + n * step, left = clamp(rtl ? p.x - 9 - p.t.w : p.x + 9, 12, w - p.t.w - 12); set(p, `M${p.x} ${p.y}V${y - 12}`, left, y - 13, a); });
+        pts.forEach((p, n) => { const y = top + n * step, left = clamp(rtl ? p.x - 9 - p.t.w : p.x + 9, 12, w - p.t.w - 12); set(p, `M${p.x} ${p.y}V${y - (wide ? 12 : 10)}`, left, y - (wide ? 13 : 11), a); });
       }
     }
     for (const k in tags) if (!mine.has(k)) { const t = tags[k]; t.el.style.opacity = 0; t.line.style.opacity = t.dot.style.opacity = 0; }
   }
   const set = ({ t, x, y }, d, left, top, a) => { t.el.style.transform = `translate(${left.toFixed(1)}px,${top.toFixed(1)}px)`; t.line.setAttribute('d', d); t.dot.setAttribute('cx', x); t.dot.setAttribute('cy', y); t.el.style.opacity = t.line.style.opacity = t.dot.style.opacity = a; };
   function place() {
-    const { t, ratio } = write(order[S.i]); letters.map = t; letters.needsUpdate = true;
-    const far = dist + 3, room = 2 * Math.tan(cam.fov * Math.PI / 360) * far * cam.aspect, W = Math.min(room * (wide ? .6 : .9), 1.25 * ratio);
-    sign.scale.set(W, W / ratio, 1); sign.userData.y = wide ? 2.12 : 2.3;
+    const { t, ratio } = write(order[S.i]), [w, h] = dims, far = shut.d + 3, unit = h / (2 * shut.half * far); letters.map = t; letters.needsUpdate = true;
+    const W = Math.min(w * (wide ? .62 : .9), 1.9 * Math.min(shut.cx, w - shut.cx), Math.min(wide ? 190 : 124, h * .24) * ratio) / unit;
+    sign.scale.set(W, W / ratio, 1); sign.userData.y = heightAt(shut.top + 4, shut, far);
   }
   let raf = 0, last = 0, on = false; const jobs = new Set();
   const tween = (ms, fn) => new Promise(res => { if (calm) { fn(1); return res(); } const j = { t: 0, ms, fn, res }; jobs.add(j); wake(); });
   function frame(now) {
-    raf = 0; const dt = Math.min((now - last) / 1000 || 0, .05); last = now;
+    raf = 0; const ms = now - last || 0, dt = Math.min(ms / 1000, .05); last = now; watch(ms);
     for (const j of jobs) { j.t += dt * 1000; const k = Math.min(1, j.t / j.ms); j.fn(k); if (k >= 1) { jobs.delete(j); j.res(); } }
     const still = calm || root.classList.contains('still');
     if (!drag) { S.turn += S.vel * dt; const idle = !still && now - S.touched > 2500 ? .16 * Math.cos(now / 2600) : 0; S.vel += (idle - S.vel) * (1 - Math.exp(-dt * 2.2)); }
@@ -343,8 +399,8 @@ async function start(root) {
     table.rotation.y = S.turn; FU.uTurn.value = S.turn;
     if (!still) items[S.i].userData.spin(dt * (1 - .75 * S.open));
     pose(); light();
-    const a = S.phi, far = dist * (1 + (wide ? .1 : .32) * ease(S.open)); cam.position.set(Math.sin(a) * far, 1.55, Math.cos(a) * far); cam.lookAt(0, 1.2, 0);
-    sign.position.set(-Math.sin(a) * 3, sign.userData.y + .15 * (1 - S.sign), -Math.cos(a) * 3); sign.rotation.y = a; sign.visible = S.sign > .01;
+    const a = S.phi, far = mix(shut.d, spread.d, ease(S.named)) * (1 + .12 * ease(1 - S.intro)); cam.position.set(Math.sin(a) * far, 1.55, Math.cos(a) * far); cam.lookAt(0, 1.2, 0);
+    sign.position.set(-Math.sin(a) * 3, sign.userData.y + .15 * (1 - S.sign), -Math.cos(a) * 3); sign.rotation.y = a; sign.visible = S.sign > .01 && !low;
     cam.updateMatrixWorld(); name(); renderer.render(scene, cam);
     if (on && (!still || S.at !== S.goal || jobs.size || drag || Math.abs(S.vel) > .002)) raf = requestAnimationFrame(frame);
   }
@@ -361,7 +417,7 @@ async function start(root) {
   tab.forEach((b, i) => b.addEventListener('click', () => go(i)));
   q('.prevp').addEventListener('click', () => go(S.i - 1)); q('.nextp').addEventListener('click', () => S.i === order.length - 1 ? jump(END * 1.0 + .9) : go(S.at < HEAD ? 0 : S.i + 1));
   opener.addEventListener('click', () => jump(HEAD + S.i * SPAN + (openNow ? -.02 : .5)));
-  root.querySelectorAll('a[href^="#products"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(0); }));
+  root.querySelectorAll('a[href^="#products"]').forEach(a => a.addEventListener('click', e => { if (root.querySelector('.products').offsetHeight) return; e.preventDefault(); go(0); }));
   addEventListener('scroll', () => { readScroll(); if (S.at !== S.goal) wake(); }, { passive: true });
   root.querySelectorAll('.motion').forEach(b => b.addEventListener('click', () => setTimeout(wake)));
   let drag = null;
@@ -369,17 +425,23 @@ async function start(root) {
   canvas.addEventListener('pointermove', e => { if (drag === null) return; const d = (e.clientX - drag) * .008; drag = e.clientX; S.turn += d; S.vel = d * 50; S.touched = performance.now(); });
   const up = () => { drag = null; canvas.classList.remove('grab'); wake(); };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  // phones may drop the picture while the browser is in the background: build the lighting again when it returns
+  canvas.addEventListener('webglcontextrestored', () => { scene.environment = environment(renderer); size(); paint(); wake(); });
   new ResizeObserver(() => { size(); paint(); }).observe(box);
   new IntersectionObserver(es => { on = es.at(-1).isIntersecting && !document.hidden; if (on) wake(); }).observe(box);
   document.addEventListener('visibilitychange', () => { const r = box.getBoundingClientRect(); on = !document.hidden && r.bottom > 0 && r.top < innerHeight; if (on) wake(); });
 
   (async () => {
-    root.classList.add('has3d'); size(); labels(); items.forEach(g => { g.visible = true; }); renderer.compile(scene, cam); items.forEach((g, i) => { g.visible = i === S.i; });
+    document.documentElement.style.overflowAnchor = 'none';
+    if (tour.getBoundingClientRect().bottom < 0) root.classList.add('keep'); // already reading further down: the product list stays
+    size(); labels(); items.forEach(g => { g.visible = true; }); renderer.compile(scene, cam); items.forEach((g, i) => { g.visible = i === S.i; });
     readScroll(); S.at = S.goal; on = true; box.classList.add('ready');
     // the first part comes together as the lamp lights up
     await tween(1600, k => { S.intro = k; }); paint(); box.dataset.ready = '1';
   })();
 }
-// a view starts its hall the first time it is on screen
-const seen = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { seen.unobserve(x.target); start(x.target.closest('.site')); } }));
-document.querySelectorAll('.hall').forEach(h => seen.observe(h));
+// A view starts its hall when it is on screen or about to be, so nothing moves in sight. Someone who arrives by a link
+// to a section further down gets there first.
+const near = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { near.unobserve(x.target); start(x.target.closest('.site')); } }), { rootMargin: '100% 0px' });
+const begin = () => document.querySelectorAll('.hall').forEach(h => near.observe(h));
+location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))) ? setTimeout(begin, 1500) : begin();

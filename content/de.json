@@ -169,7 +169,7 @@
   "Animation starten"
  ],
  "hall": {
-  "open": "Teil öffnen",
+  "open": "Teil öffnen", "close": "Teil schließen",
   "prev": "Vorheriges Produkt",
   "next": "Nächstes Produkt",
   "drag": "Ziehen, um das Teil zu drehen",
