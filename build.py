@@ -15,7 +15,7 @@ LOGO_FILE = (ROOT / "src/logo.svg").read_text("utf-8")
 SPRITE = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="kmx" viewBox="0 0 2800 1252">' + LOGO_FILE.split(">", 1)[1].replace("</svg>", "") + "</symbol></svg>"
 LOGO = '<svg viewBox="0 0 2800 1252" role="img" aria-label="KMX, Engineered for Performance"><use href="#kmx"/></svg>'
 REFS = {"seal": ["35", "52", "7"], "bearing": ["62", "04", "2RS"], "belt": ["6", "PK", "1200"]}
-BASE = "https://karmexkmx.github.io/karmex-site/"  # change here when a domain is bought
+BASE = "https://karmexkmx.github.io/karmex-group/"  # change here when a domain is bought
 # (family in the request form, brands), same order as "brands.g" in content/*.json
 BRANDS = [("seal", ["Corteco", "Elring", "Victor Reinz"]), ("bearing", ["SKF", "SNR", "NTN", "Fersa"]),
           ("belt", ["ContiTech", "Gates", "Hutchinson"]), ("filter", ["MANN-FILTER", "UFI"]), ("other", ["Valeo", "AS-PL", "Meyle"])]
