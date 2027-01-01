@@ -8,15 +8,6 @@ const store = {
 
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-// A window too low for the 3D tour (a phone on its side) gets a plain opening. The keyboard of a phone also makes the
-// window low, so there only a new width counts. Once the 3D runs, hall.js looks after this itself.
-let known = 0;
-const fit = () => {
-  if (known === innerWidth && matchMedia('(pointer:coarse)').matches) return;
-  known = innerWidth; document.querySelectorAll('.site:not(.has3d)').forEach(s => s.classList.toggle('low', innerHeight < 480));
-};
-fit(); addEventListener('resize', fit);
-
 // "say" holds the figures to print, so labels stay exact while the shape is moving.
 function sealSVG(d, D, b, say) {
   const s = Math.min(340 / D, 130 / b), R = D * s / 2, r = d * s / 2, w = b * s, h = R - r;

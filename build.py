@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Builds the KARMEX site: content/*.json + src/* -> docs/ (GitHub Pages) and preview.html.
 Run: python3 build.py"""
-import json, math, pathlib, subprocess
+import json, math, pathlib, re
 from html import escape as e
 
 ROOT = pathlib.Path(__file__).parent
 LANGS = ["fr", "ar", "en", "de"]
 SHORT = {"fr": "FR", "ar": "ع", "en": "EN", "de": "DE"}
 T = {l: json.loads((ROOT / f"content/{l}.json").read_text("utf-8")) for l in LANGS}
-CSS = (ROOT / "src/style.css").read_text("utf-8")
+# "30u" in style.css means 30 label units; the label sets the size of one unit in --u.
+CSS = re.sub(r"(?<![\w.#-])(-?\d*\.?\d+)u\b", r"calc(var(--u)*\1)", (ROOT / "src/style.css").read_text("utf-8"))
 JS = (ROOT / "src/app.js").read_text("utf-8")
+LABEL_JS = (ROOT / "src/label.js").read_text("utf-8")
 LOGO_FILE = (ROOT / "src/logo.svg").read_text("utf-8")
 # The artwork is stored once per page, then reused in the header and footer.
 SPRITE = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="kmx" viewBox="0 0 2800 1252">' + LOGO_FILE.split(">", 1)[1].replace("</svg>", "") + "</symbol></svg>"
@@ -19,8 +21,68 @@ BASE = "https://karmexkmx.github.io/karmex-group/"  # change here when a domain 
 # (family in the request form, brands), same order as "brands.g" in content/*.json
 BRANDS = [("seal", ["Corteco", "Elring", "Victor Reinz"]), ("bearing", ["SKF", "SNR", "NTN", "Fersa"]),
           ("belt", ["ContiTech", "Gates", "Hutchinson"]), ("filter", ["MANN-FILTER", "UFI"]), ("other", ["Valeo", "AS-PL", "Meyle"])]
-ARROW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
 FAMILIES = ["seal", "bearing", "belt", "filter"]
+
+# The hero label. The figures roll through two common sizes before they stop on the one in REFS.
+ROLL = {"seal": [["30", "45"], ["47", "65"], ["7", "8"]], "bearing": [["63", "60"], ["05", "06"], ["ZZ", "2RS"]], "belt": [["4", "5"], ["PK", "PK"], ["890", "1130"]]}
+BARCODE = {"seal": "35x52x7", "bearing": "6204-2RS", "belt": "6PK1200", "filter": "OIL FILTER"}
+# A real QR code: it opens this chat. One hex number per row, 25 modules each (version 2, level M). To make another:
+# python3 -c "import segno; [print(format(int(''.join(map(str, r)), 2), '07x')) for r in segno.make(URL, error='m', micro=False, boost_error=False).matrix]"
+CHAT = "https://wa.me/213770779901"
+QR = ("1fc147f 1046f41 175745d 175ab5d 175f45d 105ff41 1fd557f 001c600 17c3b7c 0c9d422 044327b 01b40e1 0c67b77 "
+      "100942a 146cfbb 1525531 17d49f4 001f718 1fc1d57 105d718 1750bf4 175fcdf 175800d 10497b9 1fda8ff").split()
+assert CHAT.endswith(re.search(r"WA = '(\d+)'", JS)[1]), "the number in src/app.js changed: make a new QR code"
+# Code 128: widths of the bars and spaces for the values 0 to 106
+C128 = ("212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 "
+        "223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 "
+        "112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 "
+        "311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 "
+        "122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 "
+        "214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112").split()
+
+
+def barcode(text):
+    v = [104] + [ord(c) - 32 for c in text]
+    v += [(104 + sum(i * x for i, x in enumerate(v[1:], 1))) % 103, 106]
+    x, bars = 0, ""
+    for k in v:
+        for i, w in enumerate(map(int, C128[k])):
+            if i % 2 == 0:
+                bars += f'<rect x="{x}" width="{w}" height="42"/>'
+            x += w
+    return f'<svg class="bars" viewBox="0 0 {x} 42" preserveAspectRatio="none">{bars}</svg>'
+
+
+def qr():
+    """The modules as one path (enough without JavaScript); label.js splits it up to make them pop in one by one."""
+    n, d = len(QR), ""
+    for y, row in enumerate(QR):
+        bits = format(int(row, 16), f"0{n}b")
+        for x, on in enumerate(bits):
+            corner = (x < 7 or x > n - 8) and y < 7 or x < 7 and y > n - 8
+            if on == "1" and not corner:
+                d += f"M{x} {y}h1v1h-1z"
+    corners = "".join(f'<g class="corner" data-at="{x} {y}" transform="translate({x} {y})"><path fill-rule="evenodd" d="M1.6 0h3.8A1.6 1.6 0 0 1 7 1.6v3.8A1.6 1.6 0 0 1 5.4 7H1.6A1.6 1.6 0 0 1 0 5.4V1.6A1.6 1.6 0 0 1 1.6 0zM1 1.7v3.6a.7.7 0 0 0 .7.7h3.6a.7.7 0 0 0 .7-.7V1.7a.7.7 0 0 0-.7-.7H1.7a.7.7 0 0 0-.7.7z"/><rect x="2" y="2" width="3" height="3" rx=".7"/></g>' for x, y in [(0, 0), (n - 7, 0), (0, n - 7)])
+    return f'<svg class="code" viewBox="-2.5 -2.5 {n + 5} {n + 5}" aria-hidden="true"><path class="all" d="{d}"/>{corners}</svg>'
+
+
+def spoken(l, k):
+    """What a screen reader says for the label."""
+    t = T[l]
+    return t["label"]["alt"] + (" : " if l == "fr" else ": ") + t["products"][k]["n"] + (", " + " ".join(REFS[k]) if k in REFS else "")
+
+
+def face(l, k):
+    """What is printed on the label for one product family."""
+    t, p = T[l], T[l]["products"][k]
+    if k in REFS:
+        nums = "".join('<div class="num"><div class="win"><span class="reel">' + "".join(f"<i>{x}</i>" for x in old) + f'<b>{new}</b></span></div><div class="mean"><span dir="auto">{e(s)}</span></div></div>' for old, new, s in zip(ROLL[k], REFS[k], p["s"]))
+    else:  # filters go by kind, so the word rolls instead of figures
+        oil, *rest = t["filterlist"]
+        fit = lambda w: f'<span style="font-size:{min(1, (6.6 if l == "ar" else 5.8) / len(w)):.2f}em">{e(w)}</span>'  # long words get smaller
+        nums = '<div class="num"><div class="win"><span class="reel">' + "".join(f"<i>{fit(x)}</i>" for x in reversed(rest)) + f'<b>{fit(oil)}</b></span></div><div class="mean"><span dir="auto">{e(t["label"]["also"])}</span></div></div>'
+    say = spoken(l, k)
+    return f'<div class="face {k}" data-face="{k}" data-say="{e(say)}"{"" if k == "seal" else " hidden"}><div class="pic">{icon(k)}</div><div class="clip kind"><p>{e(p["n"])}</p></div><div class="nums">{nums}</div>{barcode(BARCODE[k])}</div>'
 
 
 def icon(k):
@@ -80,9 +142,8 @@ def view(l, preview=False):
     fld = lambda k, cls, x="": f'<label class="{cls}">{e(f[k])}<input id="{aid("f-" + k)}" data-f="{k}" data-l="{e(f[k])}" {x}></label>'
     opts = "".join(f'<option value="{k}">{e(t["products"][k]["n"])}</option>' for k in FAMILIES) + f'<option value="other">{e(t["brands"]["other"])}</option>'
     brands = "".join(f'<div><dt>{e(g)}</dt><dd>' + "".join(f'<button type="button" dir="ltr" data-brand="{k}">{b}</button>' for b in bs) + "</dd></div>" for g, (k, bs) in zip(t["brands"]["g"], BRANDS))
-    cards = "".join(f'<div class="card" data-card="{k}"{"" if k == "seal" else " hidden"}>' + ('<div class="ref">' + "".join(f'<div><b>{a}</b><span dir="auto">{e(s)}</span></div>' for a, s in zip(REFS[k], t["products"][k]["s"])) + "</div>" if k in REFS else f'<p class="kindline">{e(", ".join(t["filterlist"]) if l != "ar" else "، ".join(t["filterlist"]))}</p>') + "</div>" for k in FAMILIES)
-    abouts = "".join(f'<div class="about" data-about="{k}"><h2>{e(t["products"][k]["n"])}</h2><p>{e(t["products"][k]["t"])}</p><a class="btn" href="#{aid("quote")}" data-ask="{k}">{e(t["ask"])}</a></div>' for k in FAMILIES)
-    tabs = "".join(f'<button type="button" data-go="{k}" aria-pressed="{"true" if k == "seal" else "false"}">{e(t["products"][k]["n"])}</button>' for k in FAMILIES)
+    lb = t["label"]
+    picks = "".join(f'<button type="button" data-pick="{k}" aria-pressed="{"true" if k == "seal" else "false"}">{e(t["products"][k]["n"])}</button>' for k in FAMILIES)
     data = json.dumps({**t["msg"], "qty": f["qty"]}, ensure_ascii=False).replace("<", "\\u003c")
     return f'''<div class="site" lang="{l}" dir="{t["dir"]}"{" hidden" if preview and l != "fr" else ""}>
 <a class="skip" href="#{aid("main")}">{e(t["skip"])}</a>
@@ -92,15 +153,20 @@ def view(l, preview=False):
 <div class="lang" role="group" aria-label="{e(t["langs"])}">{langs}</div>
 </div></header>
 <main id="{aid("main")}">
-<div class="tour"><section class="hall dark" data-parts='{e(json.dumps(t["hall"]["parts"], ensure_ascii=False))}' data-names='{e(json.dumps({k: t["products"][k]["n"] for k in FAMILIES}, ensure_ascii=False))}'>
-<div class="still-part">{icon("seal")}</div><canvas aria-hidden="true"></canvas><div class="marks" aria-hidden="true"><svg></svg></div>
-<div class="in"><div class="say"><h1>{e(t["h1"])}</h1>
-<div class="acts"><a class="btn" href="#{aid("quote")}">{e(t["cta1"])}</a><a class="btn alt" href="#{aid("products")}">{e(t["cta2"])}</a></div></div>{abouts}
-<div class="desk"><p class="hint">{e(t["hall"]["scroll"])}</p>{cards}
-<div class="tools"><button class="round prevp" type="button" aria-label="{e(t["hall"]["prev"])}" title="{e(t["hall"]["prev"])}">{ARROW}</button><button class="open" type="button" data-close="{e(t["hall"]["close"])}">{e(t["hall"]["open"])}</button><button class="round nextp" type="button" aria-label="{e(t["hall"]["next"])}" title="{e(t["hall"]["next"])}">{ARROW}</button><button class="motion" type="button" aria-label="{e(t["motion"][0])}" title="{e(t["motion"][0])}" data-off="{e(t["motion"][1])}"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="pa" d="M4 3h4v14H4zM12 3h4v14h-4z" fill="currentColor"/><path class="pl" d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button></div></div>
-<div class="tabs">{tabs}</div></div></section></div>
-<section class="lede light"><div class="in"><p>{e(t["lead"])}</p></div></section>
-<section class="origin light"><div class="in"><h2>{e(t["origin"]["h"])}</h2><dl>{"".join(f"<div><dt>{e(a)}</dt><dd>{e(x)}</dd></div>" for a, x in t["origin"]["s"])}</dl></div></section>
+<section class="bench light"><div class="in">
+<div class="say"><h1>{e(t["h1"])}</h1><p class="lead">{e(t["lead"])}</p>
+<div class="acts"><a class="btn" href="#{aid("quote")}">{e(t["cta1"])}</a><a class="btn alt" href="#{aid("products")}">{e(t["cta2"])}</a></div></div>
+<div class="tag" role="img" aria-label="{e(spoken(l, "seal"))}"><div class="floor"></div><div class="cam"><div class="rig"><div class="tiles"></div><div class="sheet">
+<div class="clip mark"><div>{LOGO.replace('role="img" aria-label="KMX, Engineered for Performance"', 'aria-hidden="true"')}</div></div>
+{"".join(face(l, k) for k in FAMILIES)}
+<svg class="perf" viewBox="0 0 364 2" preserveAspectRatio="none"><path d="M0 1H364"/></svg>
+<div class="chat"><div class="clip"><p>{e(lb["wa"])}</p></div><div class="clip"><b dir="ltr">+213 770 77 99 01</b></div></div>
+<div class="qr">{qr()}</div>
+<a class="ask" href="#{aid("quote")}" data-ask="seal" tabindex="-1" aria-hidden="true"></a><a class="open" href="{CHAT}" tabindex="-1" aria-hidden="true"></a>
+<div class="sheen"></div></div></div></div></div>
+<div class="picks"><p id="{aid("pick")}">{e(lb["pick"])}</p><div role="group" aria-labelledby="{aid("pick")}">{picks}<button class="motion" type="button" aria-label="{e(t["motion"][0])}" title="{e(t["motion"][0])}" data-off="{e(t["motion"][1])}"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="pa" d="M4 3h4v14H4zM12 3h4v14h-4z" fill="currentColor"/><path class="pl" d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button></div></div>
+</div></section>
+<section class="origin dark"><div class="in"><h2>{e(t["origin"]["h"])}</h2><dl>{"".join(f"<div><dt>{e(a)}</dt><dd>{e(x)}</dd></div>" for a, x in t["origin"]["s"])}</dl></div></section>
 <section class="products light" id="{aid("products")}"><div class="in"><h2>{e(t["ph"])}</h2><p class="intro">{e(t["pl"])}</p><div class="rows">{rows}</div></div></section>
 <section class="measure dark" id="{aid("measure")}"><div class="in"><div><h2>{e(t["measure"]["h"])}</h2><p class="intro">{e(t["measure"]["p"])}</p><dl>{"".join(f'<div><dt><b dir="ltr">{a}</b></dt><dd><strong>{e(n)}</strong>{e(x)}</dd></div>' for a, n, x in t["measure"]["s"])}</dl></div>
 <div class="draw"><svg viewBox="0 0 720 440" role="img" aria-label="{e(dr["alt"])}" direction="ltr"><g class="fixed"></g><g class="shaft"><g class="spin slow"><path d="M-.13 -1V-.76H.13V-1" fill="#080707" stroke="#F4F3F1" stroke-width="3"/><circle r=".16" fill="none" stroke="#8A8F98" stroke-width="2"/><path d="M-.3 0H.3M0 -.3V.3" stroke="#8A8F98" stroke-width="2"/></g></g></svg>
@@ -146,8 +212,7 @@ CSS_SITE = FONTS + CSS.replace('--head:"Cairo",Arial', '--head:"Cairo","Barlow S
 docs = ROOT / "docs"
 (docs / "style.css").write_text(CSS_SITE, "utf-8")
 (docs / "app.js").write_text(JS, "utf-8")
-# three.js and the hall go out as one small file (needs Node: npm install)
-subprocess.run(["npx", "esbuild", "src/hall.js", "--bundle", "--minify", "--format=esm", "--outfile=docs/hall.js", "--log-level=warning"], cwd=ROOT, check=True)
+(docs / "label.js").write_text(LABEL_JS, "utf-8")
 (docs / "favicon.svg").write_text(LOGO_FILE.replace("<svg ", '<svg style="background:#080707" ', 1).replace('viewBox="0 0 2800 1252"', 'viewBox="-200 -1100 3200 3200"'), "utf-8")
 (docs / ".nojekyll").write_text("")
 for l in LANGS:
@@ -159,11 +224,11 @@ for l in LANGS:
 <html lang="{l}" dir="{t["dir"]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(t["title"])}</title><meta name="description" content="{e(t["meta"])}">
 <meta property="og:title" content="{e(t["title"])}"><meta property="og:description" content="{e(t["meta"])}"><meta property="og:type" content="website"><meta property="og:url" content="{BASE}{t["path"]}"><meta property="og:image" content="{BASE}share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#080707">
-<link rel="icon" href="{up}favicon.svg" type="image/svg+xml">{alts}<link rel="stylesheet" href="{up}style.css"></head>
+<link rel="icon" href="{up}favicon.svg" type="image/svg+xml">{alts}<link rel="stylesheet" href="{up}style.css"><script>document.documentElement.classList.add('js')</script></head>
 <body>
 {SPRITE}{view(l)}
 <script src="{up}app.js"></script>
-<script type="module" src="{up}hall.js"></script>
+<script src="{up}label.js"></script>
 </body></html>''', "utf-8")
 
 urls = "".join(f"<url><loc>{BASE}{T[l]['path']}</loc></url>" for l in LANGS)
@@ -177,11 +242,9 @@ const show=()=>{const h=location.hash.slice(1),v=views.find(x=>x.lang===h)||view
 addEventListener('hashchange',show);show();}'''
 (ROOT / "preview.html").write_text(f'''<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Site KARMEX 3D</title><meta name="claude:search" content="Company website for KARMEX, an automotive parts distributor in Algeria, in French, Arabic, English and German. Shows oil seals, bearings, belts and filters, a 3D hall where an oil seal, bearing, belt and filter turn and come apart, an oil seal drawing that follows typed dimensions, and a price request that opens WhatsApp. Black, off-white and blue.">
+<title>Site KARMEX Étiquette</title><meta name="claude:search" content="Company website for KARMEX, an automotive parts distributor in Algeria, in French, Arabic, English and German. Shows oil seals, bearings, belts and filters, a box label that builds itself out of flying tiles with its part number, barcode and QR code, an oil seal drawing that follows typed dimensions, and a price request that opens WhatsApp. Black, off-white and blue.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
-<style>{CSS}</style></head><body>
+<style>{CSS}</style><script>document.documentElement.classList.add('js')</script></head><body>
 {SPRITE}{"".join(view(l, True) for l in LANGS)}
-<script>{JS}{SWITCH}</script>
-<script type="importmap">{{"imports":{{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}}}</script>
-<script type="module">{(ROOT / "src/hall.js").read_text("utf-8")}</script></body></html>''', "utf-8")
+<script>{JS}{LABEL_JS}{SWITCH}</script></body></html>''', "utf-8")
 print("ok")
