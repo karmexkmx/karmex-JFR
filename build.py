@@ -15,7 +15,7 @@ LOGO_FILE = (ROOT / "src/logo.svg").read_text("utf-8")
 SPRITE = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="kmx" viewBox="0 0 2800 1252">' + LOGO_FILE.split(">", 1)[1].replace("</svg>", "") + "</symbol></svg>"
 LOGO = '<svg viewBox="0 0 2800 1252" role="img" aria-label="KMX, Engineered for Performance"><use href="#kmx"/></svg>'
 REFS = {"seal": ["35", "52", "7"], "bearing": ["62", "04", "2RS"], "belt": ["6", "PK", "1200"]}
-BASE = "https://karmexkmx.github.io/karmex-group/"  # change here when a domain is bought
+BASE = "https://karmexkmx.github.io/karmex-JFR/"  # change here when a domain is bought
 # (family in the request form, brands), same order as "brands.g" in content/*.json
 BRANDS = [("seal", ["Corteco", "Elring", "Victor Reinz"]), ("bearing", ["SKF", "SNR", "NTN", "Fersa"]),
           ("belt", ["ContiTech", "Gates", "Hutchinson"]), ("filter", ["MANN-FILTER", "UFI"]), ("other", ["Valeo", "AS-PL", "Meyle"])]
@@ -94,7 +94,7 @@ def view(l, preview=False):
 <div class="draw"><svg viewBox="0 0 720 440" role="img" aria-label="{e(dr["alt"])}" direction="ltr"><g class="fixed"></g><g class="shaft"><g class="spin slow"><path d="M-.13 -1V-.76H.13V-1" fill="#080707" stroke="#F4F3F1" stroke-width="3"/><circle r=".16" fill="none" stroke="#8A8F98" stroke-width="2"/><path d="M-.3 0H.3M0 -.3V.3" stroke="#8A8F98" stroke-width="2"/></g></g></svg>
 <fieldset class="dims"><legend>{e(dr["title"])} (mm)</legend><button class="motion" type="button" aria-label="{e(t["motion"][0])}" title="{e(t["motion"][0])}" data-off="{e(t["motion"][1])}"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="pa" d="M4 3h4v14H4zM12 3h4v14h-4z" fill="currentColor"/><path class="pl" d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button>{dim("d", 35)}{dim("D", 52)}{dim("b", 7)}</fieldset>
 <p class="err" role="alert" hidden>{e(dr["err"])}</p>
-<button class="btn" type="button" data-seal>{e(dr["go"])}</button></div>
+<button class="btn alt" type="button" data-seal>{e(dr["go"])}</button></div>
 </div></section>
 <section class="origin light"><div class="in"><h2>{e(t["origin"]["h"])}</h2><dl>{"".join(f"<div><dt>{e(a)}</dt><dd>{e(x)}</dd></div>" for a, x in t["origin"]["s"])}</dl></div></section>
 <section class="products light" id="{aid("products")}"><div class="in"><h2>{e(t["ph"])}</h2><p class="intro">{e(t["pl"])}</p><div class="rows">{rows}</div></div></section>

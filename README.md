@@ -11,4 +11,6 @@ Site statique en français, arabe, anglais et allemand. Aucun serveur, aucune ba
 
 Settings > Pages > Deploy from a branch > `main`, dossier `/docs`.
 
+L'adresse du site contient le nom du projet GitHub. Si le projet change de nom, corriger `BASE` dans `build.py`, puis relancer `python3 build.py` : sinon l'image de partage ne s'affiche plus sur WhatsApp.
+
 Polices : Barlow Semi Condensed, Inter et Cairo (SIL Open Font License).
