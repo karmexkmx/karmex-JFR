@@ -94,30 +94,16 @@
   "h": "Original, cela veut dire quoi ?",
   "s": [
    [
-    "Fabriqué par la marque",
-    "La pièce sort de chez le fabricant dont elle porte le nom. Ce n’est pas une copie."
+    "La marque",
+    "La pièce sort de chez le fabricant dont elle porte le nom."
    ],
    [
-    "Emballage d’usine",
-    "Elle vous arrive dans la boîte du fabricant, avec sa référence."
+    "La boîte",
+    "Elle vous arrive dans l’emballage du fabricant, avec sa référence."
    ],
    [
-    "Origine écrite sur l’offre",
+    "L’origine",
     "Marque, référence et pays de fabrication sont précisés avant votre commande."
-   ]
-  ],
-  "z": [
-   [
-    "Copie",
-    3.27
-   ],
-   [
-    "Boîte blanche",
-    7.3
-   ],
-   [
-    "Surprise",
-    4.87
    ]
   ]
  },
@@ -139,8 +125,8 @@
   "note": "Marques citées pour identifier les pièces. Elles appartiennent à leurs propriétaires. KARMEX est un distributeur indépendant."
  },
  "zero": {
-  "word": "Copie",
-  "say": "Zéro copie",
+  "word": "original",
+  "say": "100 % original",
   "look": [
    "Chaque pièce a son numéro.",
    "Ici, regardez bien les zéros."

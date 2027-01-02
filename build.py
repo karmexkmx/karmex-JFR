@@ -39,8 +39,8 @@ BELT = '<svg class="strap" viewBox="-8 -8 172 90" aria-hidden="true"><path d="M3
 def number(k, notes, src):
     """A part number whose zeros are the part itself. Each group is a line of its own on a phone."""
     z = f'<span class="z {k}"><span class="in-z">{part({"belt": "pulley"}.get(k, k), src)}</span></span>'
-    d = lambda x: "".join(f"<b>{c}</b>" for c in x)
-    groups = {"seal": [d("3") + z + "<b class=x>×</b>", d("52") + "<b class=x>×</b>", d("1") + z],
+    d = lambda x: "".join(f'<b data-c="{c}"></b>' for c in x)
+    groups = {"seal": [d("3") + z + "<b class=x data-c=×></b>", d("52") + "<b class=x data-c=×></b>", d("1") + z],
               "bearing": [d("62"), z + d("4")],
               "belt": [d("6PK"), d("12"), f'<span class="loop">{z}{z}{BELT}</span>'],
               "filter": [d("W"), d("92") + z, d("/21")]}[k]
@@ -63,13 +63,14 @@ def view(l, preview=False):
         full, num = number(k, notes, src)
         names = "".join(f"<span>{n}</span>" for n in dict(BRANDS)[k])
         chaps += f'''<section class="chap {k}" data-tone="{tone}" data-chap="{k}"{f' id="{aid("parts")}"' if k == "seal" else ""}><div class="stage"><div class="in">
-<div class="num" dir="ltr" role="img" aria-label="{e(zt["num"])} {full}">{num}</div>
+<p class="vh">{e(zt["num"])} <span dir="ltr">{full}</span></p><div class="num" dir="ltr" aria-hidden="true">{num}</div>
 <div class="tell"><h2>{e(t["products"][k]["n"])}</h2><p>{e(line)}</p></div>
 <div class="with"><p dir="ltr">{names}</p><a href="#{aid("quote")}" data-ask="{k}" aria-label="{e(t["ask"])}: {e(t["products"][k]["n"])}">{e(t["ask"])}</a></div>
 </div></div></section>
 '''
     names = "".join(f'<div><dt>{e(g)}</dt><dd dir="ltr">' + "".join(f'<button type="button" data-brand="{k}" data-name="{n}">{n}</button>' for n in ns) + "</dd></div>" for g, (k, ns) in zip(b["g"], BRANDS))
-    none = "".join(f'<li><p class="huge" style="--wn:{n}"><span class="z {k}"><span class="in-z">{part(k, src)}</span></span><span>{e(w)}</span></p><p class="why"><strong>{e(a)}.</strong> {e(x)}</p></li>' for k, (w, n), (a, x) in zip(["bearing", "filter", "pulley"], t["origin"]["z"], t["origin"]["s"]))
+    zero = f'<button type="button" class="z bearing" aria-label="{e(zt["spin"])}" title="{e(zt["spin"])}"><span class="in-z">{part("bearing", src)}</span></button>'
+    mean = "".join(f'<li><h3>{e(w)}<img class="stop" {src("ball")} alt="" decoding="async"></h3><p>{e(x)}</p></li>' for w, x in t["origin"]["s"])  # the full stop is a steel ball
     fld = lambda k, cls, x="": f'<label class="{cls}">{e(f[k])}<input id="{aid("f-" + k)}" data-f="{k}" {x}></label>'
     hint = {k: f["refph"].format(x.replace("x", "×") if l == "ar" else x) for k, x in EXAMPLE.items()} | {"other": f["refother"]}
     opts = "".join(f'<option value="{k}" data-ph="{e(hint[k])}">{e(t["products"][k]["n"] if k in t["products"] else b["other"])}</option>' for k in [*FAMILIES, "other"])
@@ -93,11 +94,11 @@ def view(l, preview=False):
 <a class="btn alt" href="#{aid("quote")}">{e(t["cta1"])}</a>
 </div></header>
 <main id="{aid("main")}">
-<section class="hero" data-tone="blue"><div class="stage"><div class="scene"><div class="giant"><button type="button" class="z bearing spin-me" aria-label="{e(zt["spin"])}" title="{e(zt["spin"])}"><span class="in-z">{part("bearing", src)}</span><span class="bore"></span></button><span class="word" role="img" aria-label="{e(zt["say"])}">{e(zt["word"])}</span></div></div>
+<section class="hero" data-tone="blue"><div class="stage"><div class="scene"><div class="giant"><span class="vh">{e(zt["say"])}</span><span class="n" dir="ltr"><b aria-hidden="true" data-c="1"></b>{zero}{zero.replace("</button>", '<span class="bore"></span></button>')}<b aria-hidden="true" data-c="%"></b></span><span class="word" aria-hidden="true" data-c="{e(zt["word"])}"></span></div></div>
 <div class="in foot"><div><h1>{e(t["h1"])}</h1><p class="lead">{e(t["lead"])}</p><p class="aud">{e(t["aud"])}</p></div><a class="btn" href="#{aid("quote")}">{e(t["cta1"])}</a></div>
 <div class="in look"><p>{"".join(f"<span>{e(x)}</span> " for x in zt["look"])}</p></div></div></section>
 {chaps}<section class="brands" data-tone="light" id="{aid("brands")}"><div class="in"><div class="split"><h2>{e(b["h"])}</h2><p>{e(b["p"])}</p></div><dl>{names}</dl></div></section>
-<section class="none" data-tone="blue"><div class="in"><h2>{e(t["origin"]["h"])}</h2><ul>{none}</ul></div></section>
+<section class="mean" data-tone="blue"><div class="in"><h2>{e(t["origin"]["h"])}</h2><ul>{mean}</ul></div></section>
 <section class="company" data-tone="graphite" id="{aid("company")}"><div class="in">
 <div><h2>{e(t["ch"])}</h2>{"".join(f"<p>{e(p)}</p>" for p in t["cp"])}</div>
 <div class="maker"><h3>{e(t["sh"])}</h3><p>{e(t["sp"])}</p><a class="btn alt" href="mailto:karmex.kmx@gmail.com?subject=KARMEX">{e(t["sb"])}</a></div>
@@ -167,7 +168,7 @@ const show=()=>{const h=location.hash.slice(1),v=views.find(x=>x.lang===h)||view
 addEventListener('hashchange',show);show();}'''
 (ROOT / "preview.html").write_text(f'''<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Site KARMEX Zéro</title><meta name="claude:search" content="Company website for KARMEX, an automotive parts distributor in Algeria, in French, Arabic, English and German. Scrolling story built on one idea, zero copies: in every part number the zero is the real part, an oil seal, a bearing, two pulleys with their belt, an oil filter. Price request that opens WhatsApp. Blue, black and off-white.">
+<title>Site KARMEX Zéro</title><meta name="claude:search" content="Company website for KARMEX, an automotive parts distributor in Algeria, in French, Arabic, English and German. Opens on 100% original, where the two zeros are bearings; then four part numbers whose zeros are the real part: an oil seal, a bearing, two pulleys with their belt, an oil filter. 15 brands, price request that opens WhatsApp. Blue, black and off-white.">
 <style>{CSS_PREVIEW}</style></head><body>
 {SPRITE}{"".join(view(l, True) for l in LANGS)}
 <script>{{const I={json.dumps(INLINE)};document.querySelectorAll("img[data-n]").forEach(i=>i.src=I[i.dataset.n])}}</script><script>{JS}{SWITCH}</script></body></html>''', "utf-8")

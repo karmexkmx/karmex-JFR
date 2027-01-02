@@ -80,12 +80,12 @@ for (const root of document.querySelectorAll('.site')) {
 
   // The story: every part arrives the way it is fitted in real life. A seal is pressed in, a bearing rolls, a belt goes round its pulleys, a filter is screwed on.
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => 1 - (1 - x) ** 3;
-  const hero = $('.hero'), scene = $('.scene'), eye0 = $('.hero .z'), bore = $('.bore'), foot = $('.foot'), look = $('.look'), top = $('.top');
+  const hero = $('.hero'), scene = $('.scene'), eyes = [...root.querySelectorAll('.hero .z')], eye0 = eyes[1], bore = $('.bore'), foot = $('.foot'), look = $('.look'), top = $('.top');
   const chaps = [...root.querySelectorAll('.chap')].map(s => ({ s, k: s.dataset.chap, z: [...s.querySelectorAll('.z')], belt: s.querySelector('.strap') }));
-  const marks = [...root.querySelectorAll('.none .z')], tones = [...root.querySelectorAll('main>section,.end')];
+  const tones = [...root.querySelectorAll('main>section,.end')];
   const extra = new WeakMap(), turned = z => extra.get(z)?.a || 0;
   let at, due, big, still;
-  const measure = () => { // where the first zero stands, and how far to go through it
+  const measure = () => { // where the second zero of 100 stands, and how far to go through it
     scene.style.transform = 'none';
     const a = scene.getBoundingClientRect(), b = eye0.getBoundingClientRect();
     at = { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2, w: a.width, h: a.height };
@@ -115,14 +115,13 @@ for (const root of document.querySelectorAll('.site')) {
       scene.style.transform = q ? `translate(${(at.w / 2 - at.x) * m}px,${(at.h / 2 - at.y) * m}px) scale(${Math.exp(big * e)})` : 'none';
       bore.style.opacity = clamp(p * 6); foot.style.opacity = 1 - clamp(p * 5); foot.inert = p > .2; look.style.opacity = clamp((p - .68) * 9); look.style.transform = `scale(${.9 + .1 * ease(clamp((p - .66) * 4))})`;
       top.classList.toggle('away', p > .05 && p < .62); // the giant letters pass where the menu stands
-      eye0.style.setProperty('--a', `${-h.top * .16 + turned(eye0)}deg`);
+      eyes.forEach((z, i) => z.style.setProperty('--a', `${(i ? 1 : -1) * (-h.top * .16 + turned(z))}deg`)); // side by side, they turn against each other
       if (tone === hero && q > .72) name = 'black';
     }
     for (const c of chaps) {
       const r = c.s.getBoundingClientRect();
       if (r.bottom > -60 && r.top < vh + 60) arrive(c, clamp((vh * .5 - r.top) / (vh * .95)), vh - r.top, vw);
     }
-    for (const z of marks) { const r = z.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh) z.style.setProperty('--a', `${(vh - r.top) * .12}deg`); }
     top.dataset.tone = name; top.classList.toggle('solid', !tone.querySelector('.stage') || tone.getBoundingClientRect().bottom < vh - 2); // and while a screen leaves, so nothing shows through the menu
   };
   const ask = () => { due ||= requestAnimationFrame(frame); };

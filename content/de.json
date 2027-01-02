@@ -94,30 +94,16 @@
   "h": "Was wir unter Original verstehen",
   "s": [
    [
-    "Von der Marke gefertigt",
-    "Das Teil kommt vom Hersteller, dessen Namen es trägt. Es ist keine Kopie."
+    "Die Marke",
+    "Das Teil kommt vom Hersteller, dessen Namen es trägt."
    ],
    [
-    "Originalverpackt",
-    "Es erreicht Sie in der Verpackung des Herstellers, mit Teilenummer."
+    "Der Karton",
+    "Es erreicht Sie im Karton des Herstellers, mit Teilenummer."
    ],
    [
-    "Herkunft im Angebot",
+    "Die Herkunft",
     "Marke, Teilenummer und Herstellungsland nennen wir vor Ihrer Bestellung."
-   ]
-  ],
-  "z": [
-   [
-    "Kopien",
-    3.86
-   ],
-   [
-    "Neutrale Kartons",
-    9.27
-   ],
-   [
-    "Überraschungen",
-    8.54
    ]
   ]
  },
@@ -139,8 +125,8 @@
   "note": "Marken dienen nur der Kennzeichnung der Teile und gehören ihren Inhabern. KARMEX ist ein unabhängiger Händler."
  },
  "zero": {
-  "word": "Kopien",
-  "say": "Null Kopien",
+  "word": "original",
+  "say": "100 % original",
   "look": [
    "Jedes Teil hat seine Nummer.",
    "Achten Sie hier auf die Nullen."

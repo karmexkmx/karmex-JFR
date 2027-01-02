@@ -13,7 +13,7 @@ Site statique en français, arabe, anglais et allemand. Aucun serveur, aucune ba
 - `main` : version classique, dessins animés
 - `showroom-3d` : version 3D
 - `bnt` : version grossiste, sobre et rapide : fiche KARMEX, marques, familles, commande
-- `zero` : « 0 copie » : dans chaque référence, le zéro est la pièce elle-même (cette branche)
+- `zero` : « 100 % original » : les zéros sont des pièces, dans 100 % comme dans chaque référence (cette branche)
 
 Elles restent séparées. Pour passer de l'une à l'autre : Settings > Pages, choisir la branche, dossier `/docs`, Save. L'adresse du site ne change pas.
 
