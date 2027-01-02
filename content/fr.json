@@ -7,68 +7,36 @@
  "skip": "Aller au contenu",
  "langs": "Langue",
  "nav": {
+  "brands": "Marques",
   "products": "Produits",
-  "quote": "Prix",
   "company": "Entreprise",
   "contact": "Contact"
  },
  "h1": "Pièces auto originales importées d’Europe",
- "aud": "Pour les professionnels en Algérie",
  "lead": "KARMEX importe des joints SPI, roulements, courroies et filtres de fabricants européens, pour les professionnels en Algérie. Donnez la référence ou les cotes, nous vous répondons avec un prix.",
  "cta1": "Demander un prix",
- "cta2": "Voir les produits",
- "draw": {
-  "title": "Vos cotes de joint SPI",
-  "d": "Arbre d",
-  "D": "Logement D",
-  "b": "Largeur b",
-  "go": "Demander le prix de ce joint",
-  "err": "Le logement D doit être plus grand que l’arbre d, et toutes les cotes supérieures à zéro.",
-  "alt": "Dessin d’un joint SPI, vue de face et en coupe"
- },
+ "cta2": "Voir les marques",
  "ph": "Quatre familles de produits",
- "pl": "Voici comment lire une référence, et ce qu’il faut nous envoyer pour chaque famille.",
+ "pl": "Chaque famille avec ses marques. Pour une autre pièce, envoyez la référence.",
  "ask": "Demander un prix",
  "products": {
   "seal": {
    "n": "Joints SPI",
-   "t": "Étanchéité des arbres tournants : moteur, boîte, pont, roue. Les trois cotes sont souvent gravées sur le joint.",
-   "s": [
-    "Arbre, mm",
-    "Logement, mm",
-    "Largeur, mm"
-   ]
+   "t": "Étanchéité des arbres tournants : moteur, boîte, pont, roue. Les trois cotes sont souvent gravées sur le joint."
   },
   "bearing": {
    "n": "Roulements",
-   "t": "Envoyez le numéro gravé sur la bague, avec son suffixe.",
-   "s": [
-    "Série",
-    "Alésage 20 mm",
-    "Étanche des deux côtés"
-   ]
+   "t": "Envoyez le numéro gravé sur la bague, avec son suffixe."
   },
   "belt": {
    "n": "Courroies",
-   "t": "Courroies d’accessoires et de distribution. La référence est imprimée au dos de la courroie.",
-   "s": [
-    "Nervures",
-    "Profil",
-    "Longueur, mm"
-   ]
+   "t": "Courroies d’accessoires et de distribution. La référence est imprimée au dos de la courroie."
   },
   "filter": {
    "n": "Filtres",
-   "t": "Huile, air, habitacle et carburant. Envoyez le numéro de l’ancien filtre, ou le véhicule et son moteur.",
-   "s": []
+   "t": "Huile, air, habitacle et carburant. Envoyez le numéro de l’ancien filtre, ou le véhicule et son moteur."
   }
  },
- "filterlist": [
-  "Huile",
-  "Air",
-  "Habitacle",
-  "Carburant"
- ],
  "qh": "Demandez votre prix",
  "ql": "Une pièce ou toute une liste : ajoutez vos références, le message se prépare tout seul.",
  "steps": [
@@ -79,16 +47,23 @@
  "f": {
   "family": "Famille",
   "ref": "Référence ou cotes",
-  "refph": "Ex. 35x52x7 ou 6204-2RS",
+  "refph": "Ex. {}",
+  "refother": "Réf. d’origine",
   "qty": "Quantité",
+  "brand": "Marque souhaitée",
   "who": "Nom ou société",
   "city": "Ville",
+  "tel": "Téléphone",
   "prev": "Votre message",
   "wa": "Envoyer sur WhatsApp",
   "mail": "Envoyer par e-mail",
   "add": "Ajouter une référence",
+  "long": "Longue liste ? Envoyez le fichier Excel ou une photo sur WhatsApp.",
   "rem": "Retirer cette ligne",
-  "items": "Pièces demandées"
+  "items": "Pièces demandées",
+  "note": "Véhicule, n° de châssis ou remarque",
+  "noteph": "Ex. Clio 4 1.5 dCi, 2014",
+  "sent": "Le message s’ouvre dans WhatsApp ou dans votre e-mail. Il part quand vous appuyez sur Envoyer."
  },
  "msg": {
   "hi": "Bonjour KARMEX, je souhaite un prix pour :",
@@ -109,6 +84,14 @@
  "mail": "E-mail",
  "addr": "Adresse",
  "addrv": "El Eulma, Sétif, Algérie",
+ "hours": [
+  "Horaires",
+  ""
+ ],
+ "speak": [
+  "Langues",
+  ""
+ ],
  "call": "Appeler",
  "origin": {
   "h": "Original, cela veut dire quoi ?",
@@ -127,27 +110,6 @@
    ]
   ]
  },
- "measure": {
-  "h": "Référence effacée ? Mesurez",
-  "p": "Trois cotes au pied à coulisse suffisent pour un joint SPI ou un roulement.",
-  "s": [
-   [
-    "d",
-    "Diamètre intérieur",
-    "Joint SPI : mesurez l’arbre, pas la lèvre, qui est toujours plus serrée. Roulement : mesurez l’alésage."
-   ],
-   [
-    "D",
-    "Diamètre extérieur",
-    "Mesurez le logement si possible, sinon le bord extérieur de l’ancienne pièce."
-   ],
-   [
-    "b",
-    "Largeur",
-    "Posez la pièce à plat et mesurez son épaisseur."
-   ]
-  ]
- },
  "nf": {
   "h": "Page introuvable",
   "b": "Retour à l’accueil"
@@ -163,11 +125,57 @@
    "Électricité, embrayage, châssis"
   ],
   "other": "Autres pièces",
-  "note": "Marques citées pour identifier les pièces. Elles appartiennent à leurs propriétaires. KARMEX est un distributeur indépendant."
+  "note": "Marques citées pour identifier les pièces. Elles appartiennent à leurs propriétaires. KARMEX est un distributeur indépendant.",
+  "what": {
+   "Corteco": "Joints SPI, joints de queue de soupape",
+   "Elring": "Joints moteur et joints de culasse",
+   "Victor Reinz": "Joints de culasse, pochettes de joints",
+   "SKF": "Roulements, kits de roue",
+   "SNR": "Roulements de roue et de boîte",
+   "NTN": "Roulements à billes et à rouleaux",
+   "Fersa": "Roulements à rouleaux coniques",
+   "ContiTech": "Courroies, kits de distribution",
+   "Gates": "Courroies d’accessoires et de distribution",
+   "Hutchinson": "Courroies d’accessoires, poulies",
+   "MANN-FILTER": "Filtres huile, air, habitacle, carburant",
+   "UFI": "Filtres huile, air, habitacle, carburant",
+   "Valeo": "Embrayage, électricité, essuyage",
+   "AS-PL": "Démarreurs, alternateurs et leurs pièces",
+   "Meyle": "Direction et suspension"
+  },
+  "another": [
+   "Une autre marque ?",
+   "Envoyez la référence, nous vérifions."
+  ]
  },
- "motion": [
-  "Arrêter l’animation",
-  "Relancer l’animation"
- ],
- "label": {"alt": "Exemple d’étiquette", "pick": "Un exemple par famille", "wa": "Prix par WhatsApp", "also": "Et aussi : air, habitacle, carburant"}
+ "how": "Comment commander",
+ "brief": {
+  "h": "KARMEX en bref",
+  "rows": [
+   [
+    "Siège",
+    "El Eulma, Sétif, Algérie"
+   ],
+   [
+    "Clients",
+    "Professionnels de l’automobile"
+   ],
+   [
+    "Pièces",
+    "Joints SPI, roulements, courroies, filtres"
+   ],
+   [
+    "Origine",
+    "L’Europe d’abord, toujours écrite sur l’offre"
+   ],
+   [
+    "Prix",
+    "Sur demande, par WhatsApp ou e-mail"
+   ],
+   [
+    "Livraison",
+    "Convenue avec vous à la commande"
+   ]
+  ]
+ }
 }
