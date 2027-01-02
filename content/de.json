@@ -7,17 +7,14 @@
  "skip": "Zum Inhalt",
  "langs": "Sprache",
  "nav": {
+  "parts": "Teile",
   "brands": "Marken",
-  "products": "Produkte",
   "company": "Unternehmen",
   "contact": "Kontakt"
  },
  "h1": "Original-Markenteile aus Europa für Algerien",
  "lead": "KARMEX importiert Wellendichtringe, Wälzlager, Riemen und Filter europäischer Hersteller für Fachkunden in Algerien. Schicken Sie uns Teilenummer oder Maße, wir nennen Ihnen den Preis.",
  "cta1": "Preis anfragen",
- "cta2": "Marken ansehen",
- "ph": "Vier Produktgruppen",
- "pl": "Jede Gruppe mit ihren Marken. Für andere Teile schicken Sie die Nummer.",
  "ask": "Preis anfragen",
  "products": {
   "seal": {
@@ -37,7 +34,7 @@
    "t": "Öl, Luft, Innenraum und Kraftstoff. Schicken Sie uns die Nummer des alten Filters oder Fahrzeug und Motor."
   }
  },
- "qh": "Preis anfragen",
+ "qh": "Welches Teil fehlt Ihnen?",
  "ql": "Ein Teil oder eine ganze Liste: Nummern eintragen, die Nachricht entsteht automatisch.",
  "steps": [
   "Sie schicken Teilenummer und Menge.",
@@ -108,6 +105,20 @@
     "Herkunft im Angebot",
     "Marke, Teilenummer und Herstellungsland nennen wir vor Ihrer Bestellung."
    ]
+  ],
+  "z": [
+   [
+    "Kopien",
+    3.86
+   ],
+   [
+    "Neutrale Kartons",
+    9.27
+   ],
+   [
+    "Überraschungen",
+    8.54
+   ]
   ]
  },
  "nf": {
@@ -125,57 +136,49 @@
    "Elektrik, Kupplung, Fahrwerk"
   ],
   "other": "Andere Teile",
-  "note": "Marken dienen nur der Kennzeichnung der Teile und gehören ihren Inhabern. KARMEX ist ein unabhängiger Händler.",
-  "what": {
-   "Corteco": "Wellendicht­ringe, Ventilschaft­dichtungen",
-   "Elring": "Motor- und Zylinderkopf­dichtungen",
-   "Victor Reinz": "Zylinderkopf­dichtungen, Dichtungs­sätze",
-   "SKF": "Wälzlager, Radlager­sätze",
-   "SNR": "Rad- und Getriebelager",
-   "NTN": "Kugel- und Rollenlager",
-   "Fersa": "Kegelrollen­lager",
-   "ContiTech": "Riemen, Zahnriemen­sätze",
-   "Gates": "Keilrippen- und Zahnriemen",
-   "Hutchinson": "Keilrippen­riemen, Riemen­scheiben",
-   "MANN-FILTER": "Öl-, Luft-, Innenraum- und Kraftstoff­filter",
-   "UFI": "Öl-, Luft-, Innenraum- und Kraftstoff­filter",
-   "Valeo": "Kupplung, Elektrik, Wischer",
-   "AS-PL": "Anlasser, Licht­maschinen und ihre Teile",
-   "Meyle": "Lenkung und Fahrwerk"
-  },
-  "another": [
-   "Eine andere Marke?",
-   "Nummer schicken, wir prüfen es."
-  ]
+  "note": "Marken dienen nur der Kennzeichnung der Teile und gehören ihren Inhabern. KARMEX ist ein unabhängiger Händler."
  },
- "how": "So bestellen Sie",
- "brief": {
-  "h": "KARMEX auf einen Blick",
-  "rows": [
-   [
-    "Sitz",
-    "El Eulma, Sétif, Algerien"
+ "zero": {
+  "word": "Kopien",
+  "say": "Null Kopien",
+  "look": [
+   "Jedes Teil hat seine Nummer.",
+   "Achten Sie hier auf die Nullen."
+  ],
+  "menu": "Menü",
+  "num": "Teilenummer",
+  "spin": "Lager antippen, es dreht sich",
+  "chap": {
+   "seal": [
+    "Er hält das Öl drinnen und den Staub draußen. Ein Leben lang, ohne sich zu bewegen.",
+    [
+     "Welle, mm",
+     "Gehäuse, mm",
+     "Breite, mm"
+    ]
    ],
-   [
-    "Kunden",
-    "Geschäftskunden der Kfz-Branche"
+   "bearing": [
+    "Es dreht und dreht sich. Macht es seine Arbeit gut, redet keiner darüber.",
+    [
+     "Reihe",
+     "Bohrung: 20 mm"
+    ]
    ],
-   [
-    "Teile",
-    "Wellendichtringe, Wälzlager, Riemen, Filter"
+   "belt": [
+    "Sechs Rippen, 1200 Millimeter, und die Lichtmaschine verlässt sich darauf.",
+    [
+     "Rippen, Profil",
+     "Länge, mm"
+    ]
    ],
-   [
-    "Herkunft",
-    "Zuerst Europa, immer im Angebot genannt"
-   ],
-   [
-    "Preise",
-    "Auf Anfrage, per WhatsApp oder E-Mail"
-   ],
-   [
-    "Lieferung",
-    "Vereinbaren wir bei der Bestellung"
+   "filter": [
+    "Er behält den Schmutz für sich. Deshalb wird er gewechselt.",
+    [
+     "Anschraubfilter",
+     "Die Nummer steht auf dem Gehäuse"
+    ]
    ]
-  ]
- }
+  }
+ },
+ "aud": "Für Fachkunden in Algerien"
 }

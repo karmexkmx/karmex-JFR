@@ -7,17 +7,14 @@
  "skip": "Aller au contenu",
  "langs": "Langue",
  "nav": {
+  "parts": "Pièces",
   "brands": "Marques",
-  "products": "Produits",
   "company": "Entreprise",
   "contact": "Contact"
  },
  "h1": "Pièces auto originales importées d’Europe",
  "lead": "KARMEX importe des joints SPI, roulements, courroies et filtres de fabricants européens, pour les professionnels en Algérie. Donnez la référence ou les cotes, nous vous répondons avec un prix.",
  "cta1": "Demander un prix",
- "cta2": "Voir les marques",
- "ph": "Quatre familles de produits",
- "pl": "Chaque famille avec ses marques. Pour une autre pièce, envoyez la référence.",
  "ask": "Demander un prix",
  "products": {
   "seal": {
@@ -37,7 +34,7 @@
    "t": "Huile, air, habitacle et carburant. Envoyez le numéro de l’ancien filtre, ou le véhicule et son moteur."
   }
  },
- "qh": "Demandez votre prix",
+ "qh": "Quelle pièce vous manque ?",
  "ql": "Une pièce ou toute une liste : ajoutez vos références, le message se prépare tout seul.",
  "steps": [
   "Vous envoyez la référence et la quantité.",
@@ -108,6 +105,20 @@
     "Origine écrite sur l’offre",
     "Marque, référence et pays de fabrication sont précisés avant votre commande."
    ]
+  ],
+  "z": [
+   [
+    "Copie",
+    3.27
+   ],
+   [
+    "Boîte blanche",
+    7.3
+   ],
+   [
+    "Surprise",
+    4.87
+   ]
   ]
  },
  "nf": {
@@ -125,57 +136,49 @@
    "Électricité, embrayage, châssis"
   ],
   "other": "Autres pièces",
-  "note": "Marques citées pour identifier les pièces. Elles appartiennent à leurs propriétaires. KARMEX est un distributeur indépendant.",
-  "what": {
-   "Corteco": "Joints SPI, joints de queue de soupape",
-   "Elring": "Joints moteur et joints de culasse",
-   "Victor Reinz": "Joints de culasse, pochettes de joints",
-   "SKF": "Roulements, kits de roue",
-   "SNR": "Roulements de roue et de boîte",
-   "NTN": "Roulements à billes et à rouleaux",
-   "Fersa": "Roulements à rouleaux coniques",
-   "ContiTech": "Courroies, kits de distribution",
-   "Gates": "Courroies d’accessoires et de distribution",
-   "Hutchinson": "Courroies d’accessoires, poulies",
-   "MANN-FILTER": "Filtres huile, air, habitacle, carburant",
-   "UFI": "Filtres huile, air, habitacle, carburant",
-   "Valeo": "Embrayage, électricité, essuyage",
-   "AS-PL": "Démarreurs, alternateurs et leurs pièces",
-   "Meyle": "Direction et suspension"
-  },
-  "another": [
-   "Une autre marque ?",
-   "Envoyez la référence, nous vérifions."
-  ]
+  "note": "Marques citées pour identifier les pièces. Elles appartiennent à leurs propriétaires. KARMEX est un distributeur indépendant."
  },
- "how": "Comment commander",
- "brief": {
-  "h": "KARMEX en bref",
-  "rows": [
-   [
-    "Siège",
-    "El Eulma, Sétif, Algérie"
+ "zero": {
+  "word": "Copie",
+  "say": "Zéro copie",
+  "look": [
+   "Chaque pièce a son numéro.",
+   "Ici, regardez bien les zéros."
+  ],
+  "menu": "Menu",
+  "num": "Référence",
+  "spin": "Touchez le roulement, il tourne",
+  "chap": {
+   "seal": [
+    "Il garde l’huile dedans et la poussière dehors. Toute sa vie, sans bouger.",
+    [
+     "Arbre, mm",
+     "Logement, mm",
+     "Largeur, mm"
+    ]
    ],
-   [
-    "Clients",
-    "Professionnels de l’automobile"
+   "bearing": [
+    "Il tourne, il tourne. S’il fait bien son travail, personne n’en parle.",
+    [
+     "Série",
+     "Diamètre intérieur : 20 mm"
+    ]
    ],
-   [
-    "Pièces",
-    "Joints SPI, roulements, courroies, filtres"
+   "belt": [
+    "Six nervures, 1 200 millimètres, et l’alternateur compte dessus.",
+    [
+     "Nervures, profil",
+     "Longueur, mm"
+    ]
    ],
-   [
-    "Origine",
-    "L’Europe d’abord, toujours écrite sur l’offre"
-   ],
-   [
-    "Prix",
-    "Sur demande, par WhatsApp ou e-mail"
-   ],
-   [
-    "Livraison",
-    "Convenue avec vous à la commande"
+   "filter": [
+    "Il garde la saleté pour lui. C’est pour ça qu’on le change.",
+    [
+     "Filtre vissé",
+     "Le numéro est écrit sur le boîtier"
+    ]
    ]
-  ]
- }
+  }
+ },
+ "aud": "Pour les professionnels en Algérie"
 }

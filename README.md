@@ -3,15 +3,17 @@
 Site statique en français, arabe, anglais et allemand. Aucun serveur, aucune base de données : les demandes de prix s'ouvrent dans WhatsApp ou l'e-mail.
 
 - `content/*.json` : tous les textes, un fichier par langue
-- `src/` : style, script et logo
+- `src/` : style, script, logo et images des pièces
+- `art/render.py` : dessine les pièces (roulement, joint SPI, poulies, filtre) à partir de leurs formes. Ce ne sont pas des photos du stock.
 - `build.py` : régénère le site avec `python3 build.py`
 - `docs/` : le site publié. Ne pas modifier à la main.
 
-## Trois versions
+## Quatre versions
 
 - `main` : version classique, dessins animés
 - `showroom-3d` : version 3D
-- `bnt` : version grossiste, sobre et rapide : fiche KARMEX, marques, familles, commande (cette branche)
+- `bnt` : version grossiste, sobre et rapide : fiche KARMEX, marques, familles, commande
+- `zero` : « 0 copie » : dans chaque référence, le zéro est la pièce elle-même (cette branche)
 
 Elles restent séparées. Pour passer de l'une à l'autre : Settings > Pages, choisir la branche, dossier `/docs`, Save. L'adresse du site ne change pas.
 

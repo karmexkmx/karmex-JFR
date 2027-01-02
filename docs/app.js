@@ -78,15 +78,69 @@ for (const root of document.querySelectorAll('.site')) {
   root.querySelectorAll('[data-brand]').forEach(x => x.addEventListener('click', () => go(x.dataset.brand, x.dataset.name)));
   root.querySelectorAll('[data-ask]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.ask); }));
 
-  // Motion, all of it short: the bearing behind the opening turns with the page, a product drawing runs for three seconds when it comes into view.
-  root.classList.add('live');
-  const eye = new IntersectionObserver(es => es.forEach(x => {
-    if (!x.isIntersecting) return;
-    eye.unobserve(x.target); x.target.classList.add('on'); setTimeout(() => x.target.classList.remove('on'), 3000);
-  }), { threshold: .6 });
-  root.querySelectorAll('.row').forEach(x => eye.observe(x));
-  const balls = $('.balls'); let due;
-  if (!calm.matches) addEventListener('scroll', () => { due ??= requestAnimationFrame(() => { due = undefined; if (scrollY < innerHeight * 1.5) balls.style.rotate = scrollY * .09 + 'deg'; }); }, { passive: true });
+  // The story: every part arrives the way it is fitted in real life. A seal is pressed in, a bearing rolls, a belt goes round its pulleys, a filter is screwed on.
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => 1 - (1 - x) ** 3;
+  const hero = $('.hero'), scene = $('.scene'), eye0 = $('.hero .z'), bore = $('.bore'), foot = $('.foot'), look = $('.look'), top = $('.top');
+  const chaps = [...root.querySelectorAll('.chap')].map(s => ({ s, k: s.dataset.chap, z: [...s.querySelectorAll('.z')], belt: s.querySelector('.strap') }));
+  const marks = [...root.querySelectorAll('.none .z')], tones = [...root.querySelectorAll('main>section,.end')];
+  const extra = new WeakMap(), turned = z => extra.get(z)?.a || 0;
+  let at, due, big, still;
+  const measure = () => { // where the first zero stands, and how far to go through it
+    scene.style.transform = 'none';
+    const a = scene.getBoundingClientRect(), b = eye0.getBoundingClientRect();
+    at = { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2, w: a.width, h: a.height };
+    big = Math.log(Math.hypot(a.width, a.height) / (b.width * .42));
+    scene.style.transformOrigin = `${at.x}px ${at.y}px`;
+  };
+  const arrive = ({ k, z, belt, s }, q, y, vw) => {
+    s.style.setProperty('--told', clamp((q - .8) * 5));
+    z.forEach((el, i) => {
+      const into = el.firstElementChild, spin = y * .1 + turned(el);
+      if (k === 'seal') { const p = clamp((q - i * .3) / .7), e = ease(p); into.style.cssText = `opacity:${clamp(p * 5)};transform:scale(${2.2 - 1.2 * e})`; }
+      if (k === 'bearing') { const x = (1 - ease(q)) * vw, b = x / (el.offsetWidth / 2); into.style.transform = `translateX(${x}px)`; el.style.setProperty('--b', `${b}rad`); el.style.setProperty('--a', `${b * 23 + spin}deg`); }
+      if (k === 'belt') { const e = ease(clamp(q / .5)); into.style.cssText = `opacity:${clamp(q * 6)};transform:scale(${.3 + .7 * e})`; el.style.setProperty('--a', `${spin * 2}deg`); }
+      if (k === 'filter') { const e = ease(q); into.style.cssText = `opacity:${clamp(q * 5)};transform:scale(${2.6 - 1.6 * e})`; el.style.setProperty('--a', `${(e - 1) * 640 + turned(el)}deg`); }
+    });
+    if (belt) { const p = clamp((q - .45) / .55); belt.style.cssText = `--run:${-y * .06 - turned(z[0]) * .12}`; belt.firstElementChild.style.cssText = `stroke-dasharray:${p * 100} 100`; belt.lastElementChild.style.opacity = p === 1 ? 1 : 0; }
+  };
+  const frame = () => {
+    due = 0;
+    if (root.hidden) return;
+    if (!at) measure();
+    const vh = innerHeight, vw = innerWidth, h = hero.getBoundingClientRect();
+    let tone = tones.find(s => s.getBoundingClientRect().bottom > 40) || tones.at(-1), name = tone.dataset.tone || 'black';
+    if (h.bottom > -50) {
+      const p = clamp(-h.top / Math.max(1, h.height - vh)), q = clamp(p / .74), e = q * q * (3 - 2 * q), m = ease(q);
+      scene.style.willChange = 'transform'; clearTimeout(still); still = setTimeout(() => { scene.style.willChange = 'auto'; }, 180); // smooth while it moves, sharp when it stops
+      scene.style.transform = q ? `translate(${(at.w / 2 - at.x) * m}px,${(at.h / 2 - at.y) * m}px) scale(${Math.exp(big * e)})` : 'none';
+      bore.style.opacity = clamp(p * 6); foot.style.opacity = 1 - clamp(p * 5); foot.inert = p > .2; look.style.opacity = clamp((p - .68) * 9); look.style.transform = `scale(${.9 + .1 * ease(clamp((p - .66) * 4))})`;
+      top.classList.toggle('away', p > .05 && p < .62); // the giant letters pass where the menu stands
+      eye0.style.setProperty('--a', `${-h.top * .16 + turned(eye0)}deg`);
+      if (tone === hero && q > .72) name = 'black';
+    }
+    for (const c of chaps) {
+      const r = c.s.getBoundingClientRect();
+      if (r.bottom > -60 && r.top < vh + 60) arrive(c, clamp((vh * .5 - r.top) / (vh * .95)), vh - r.top, vw);
+    }
+    for (const z of marks) { const r = z.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh) z.style.setProperty('--a', `${(vh - r.top) * .12}deg`); }
+    top.dataset.tone = name; top.classList.toggle('solid', !tone.querySelector('.stage') || tone.getBoundingClientRect().bottom < vh - 2); // and while a screen leaves, so nothing shows through the menu
+  };
+  const ask = () => { due ||= requestAnimationFrame(frame); };
+  // A touch sends a part spinning; it slows down by itself.
+  const spin = z => {
+    const o = extra.get(z) || { a: 0, v: 0 }, run = !o.v; extra.set(z, o); o.v = Math.min(o.v + 13, 26);
+    const on = () => { o.a += o.v; o.v *= .982; if (o.v < .04) o.v = 0; ask(); if (o.v) requestAnimationFrame(on); };
+    if (run) requestAnimationFrame(on);
+  };
+  if (!calm.matches) {
+    root.classList.add('live');
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', () => { at = 0; ask(); });
+    document.fonts?.ready.then(() => { at = 0; ask(); });
+    root.querySelectorAll('.hero .z,.chap .z').forEach(z => z.addEventListener('click', () => { if (z.closest('.loop')) z.closest('.loop').querySelectorAll('.z').forEach(spin); else spin(z); }));
+    ask();
+  } else addEventListener('scroll', () => requestAnimationFrame(() => { const t = tones.find(s => s.getBoundingClientRect().bottom > 40) || tones.at(-1); top.dataset.tone = t.dataset.tone || 'black'; top.classList.toggle('solid', !t.querySelector('.stage')); }), { passive: true });
+  root.querySelectorAll('.menu a').forEach(a => a.addEventListener('click', () => { $('.menu').open = false; }));
   // The phone bar steps aside while the request form or the end of the page is on screen.
   const seen = new Set(), io = new IntersectionObserver(es => {
     es.forEach(x => x.isIntersecting ? seen.add(x.target) : seen.delete(x.target));

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the KARMEX site: content/*.json + src/* -> docs/ (GitHub Pages) and preview.html.
 Run: python3 build.py"""
-import json, math, pathlib, re
+import base64, json, pathlib, re, shutil
 from html import escape as e
 
 ROOT = pathlib.Path(__file__).parent
@@ -11,8 +11,9 @@ T = {l: json.loads((ROOT / f"content/{l}.json").read_text("utf-8")) for l in LAN
 CSS = (ROOT / "src/style.css").read_text("utf-8")
 JS = (ROOT / "src/app.js").read_text("utf-8")
 LOGO_FILE = (ROOT / "src/logo.svg").read_text("utf-8")
+IMG = ["bearing", "groove", "cage", "ball", "mark", "seal", "pulley", "pulley-turn", "filter", "filter-turn"]  # drawn by art/render.py
 # The artwork is stored once per page, then reused in the header and footer.
-SPRITE = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="kmx" viewBox="0 0 2800 1252">' + LOGO_FILE.split(">", 1)[1].replace("</svg>", "") + "</symbol></svg>"
+SPRITE = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="kmx" viewBox="0 0 2800 1252">' + LOGO_FILE.split(">", 1)[1].replace("</svg>", "").replace("fill: #F4F3F1", "fill:var(--ink,#F4F3F1)").replace("fill: #0865B4", "fill:var(--mark,#0865B4)") + "</symbol></svg>"
 LOGO = '<svg viewBox="0 0 2800 1252" role="img" aria-label="KMX, Engineered for Performance"><use href="#kmx"/></svg>'
 BASE = "https://karmexkmx.github.io/karmex-JFR/"  # change here when a domain is bought
 # (family in the request form, brands), same order as "brands.g" in content/*.json
@@ -20,68 +21,55 @@ BRANDS = [("seal", ["Corteco", "Elring", "Victor Reinz"]), ("bearing", ["SKF", "
           ("belt", ["ContiTech", "Gates", "Hutchinson"]), ("filter", ["MANN-FILTER", "UFI"]), ("other", ["Valeo", "AS-PL", "Meyle"])]
 FAMILIES = ["seal", "bearing", "belt", "filter"]
 CHAT = "https://wa.me/213770779901"
+INLINE = {n: "data:image/webp;base64," + base64.b64encode((ROOT / f"src/img/{n}.webp").read_bytes()).decode() for n in IMG}
 EXAMPLE = {"seal": "35x52x7", "bearing": "6204-2RS", "belt": "6PK1200", "filter": "W 712/75"}  # shown in the empty reference box
 
 
-def icon(k):
-    """Flat product drawings: steel, graphite and one blue part each."""
-    S, M, G, B, W = "#C9CCD1", "#8A8F98", "#1E2024", "#0865B4", "#F4F3F1"
-    el = lambda x, r, f, x2="": f'<ellipse cx="{x:.1f}" cy="90" rx="{r * .74:.1f}" ry="{r}" fill="{f}" {x2}/>'
-    def body(x1, x2, r, f):  # cylinder seen from the side, front face on the left
-        return f'<path d="M{x1} {90 - r}H{x2}A{r * .74:.1f} {r} 0 0 1 {x2} {90 + r}H{x1}Z" fill="{f}"/>'
-    if k == "seal":
-        g = body(104, 138, 74, M) + el(104, 74, S) + el(104, 66, B) + el(104, 53, G)
-        g += el(104, 48, "none", f'stroke="{W}" stroke-width="4" stroke-dasharray="4 3"') + el(104, 43, B) + el(104, 36, G)
-        g += f'<g transform="translate(106 90) scale(.74 1)"><circle r="34" fill="{S}"/><g class="spin"><circle r="9" fill="{M}"/><path d="M-6 -34h12v11h-12zM-6 34h12v-5h-12z" fill="{G}"/></g></g>'
-    elif k == "bearing":
-        g = body(98, 146, 74, M) + el(98, 74, S) + el(98, 61, G)
-        balls = "".join(f'<circle cx="{50 * math.cos(i * math.tau / 9):.1f}" cy="{50 * math.sin(i * math.tau / 9):.1f}" r="11" fill="{W}"/>' for i in range(9))
-        g += f'<g transform="translate(98 90) scale(.74 1)"><g class="spin slow">{balls}</g></g>'
-        g += el(98, 50, "none", f'stroke="{B}" stroke-width="5"') + el(98, 40, S) + el(98, 28, M) + el(106, 26, W)
-    elif k == "belt":
-        def loop(r1, r2, f):
-            x1, x2, y = 78, 180, 90
-            a = math.acos((r1 - r2) / (x2 - x1))
-            p = lambda x, r, s: f"{x + r * math.cos(a):.1f} {y + s * r * math.sin(a):.1f}"
-            return f'<path d="M{p(x1, r1, -1)}L{p(x2, r2, -1)}A{r2} {r2} 0 0 1 {p(x2, r2, 1)}L{p(x1, r1, 1)}A{r1} {r1} 0 1 1 {p(x1, r1, -1)}Z" {f}/>'
-        c = lambda x, r, f: f'<circle cx="{x}" cy="90" r="{r}" fill="{f}"/>'
-        g = loop(66, 46, f'fill="{G}"') + loop(61, 41, f'class="run" pathLength="100" fill="none" stroke="{B}" stroke-width="5" stroke-dasharray="7 3"') + loop(54, 34, f'fill="{W}"')
-        g += c(78, 53, S) + c(78, 40, M) + c(78, 16, G) + c(78, 7, W) + c(180, 33, S) + c(180, 23, M) + c(180, 9, G)
-        holes = lambda n, r, q: "".join(f'<circle cx="{r * math.cos(i * math.tau / n):.1f}" cy="{r * math.sin(i * math.tau / n):.1f}" r="{q}" fill="{W}"/>' for i in range(n))
-        g += f'<g transform="translate(78 90)"><g class="spin">{holes(5, 28, 6)}</g></g><g transform="translate(180 90)"><g class="spin fast">{holes(3, 16, 4)}</g></g>'
-    else:  # spin-on oil filter, thread side up
-        g = f'<path d="M62 44V138C62 158 88 168 120 168S178 158 178 138V44Z" fill="{B}"/>'
-        g += "".join(f'<path d="M{x} {y}V{y + 24}" stroke="{G}" stroke-width="5"/>' for x, y in [(73, 124), (88, 131), (104, 135), (120, 136), (136, 135), (152, 131), (167, 124)])
-        g += f'<path d="M62 72C62 86 88 92 120 92S178 86 178 72V92C178 106 152 112 120 112S62 106 62 92Z" fill="{W}"/>'
-        g += f'<ellipse cx="120" cy="42" rx="62" ry="26" fill="{G}"/><ellipse cx="120" cy="39" rx="60" ry="24" fill="{S}"/><ellipse cx="120" cy="39" rx="50" ry="19" fill="none" stroke="{G}" stroke-width="7"/>'
-        g += "".join(f'<ellipse cx="{120 + 32 * math.cos(i * math.tau / 8):.1f}" cy="{39 + 11 * math.sin(i * math.tau / 8):.1f}" rx="4.5" ry="2.3" fill="{G}"/>' for i in range(8))
-        g += f'<ellipse cx="120" cy="39" rx="17" ry="6.5" fill="{G}"/><ellipse cx="120" cy="40" rx="12" ry="4" fill="{M}"/>'
-        flow = lambda x, y1, y2, f: f'<path class="flow" d="M{x} {y1}V{y2}" stroke="{f}" stroke-width="6" stroke-dasharray="8 6"/>'
-        g = f'<g transform="translate(17 32) scale(.86)">{g}</g>' + flow(93, 8, 60, G) + flow(148, 8, 60, G) + flow(120, 64, 18, B) + f'<path d="M110 19h20L120 5z" fill="{B}"/>'
-    return f'<svg viewBox="0 0 240 180" aria-hidden="true">{g}</svg>'
+def part(k, src):
+    """A part seen from the front, in layers: what turns is apart from what carries the light."""
+    im = lambda n, c="": f'<img {src(n)} alt="" {f'class="{c}" ' if c else ""}decoding="async">'
+    if k == "bearing":
+        return im("groove") + '<span class="orbit">' + "".join(f'<img {src("ball")} alt="" style="--i:{i}">' for i in range(8)) + "</span>" + im("cage", "turn") + im("bearing") + im("mark", "roll")
+    return im(k) + (im(f"{k}-turn", "turn") if k != "seal" else "")
 
 
-def rings():
-    """The front of a ball bearing, drawn in thin lines behind the opening. The balls are a second drawing, so they can turn."""
-    c = lambda r, x="": f'<circle r="{r}" {x}/>'
-    axis = '<path d="M-490 0H490M0-490V490" stroke-dasharray="46 9 7 9"/>'
-    balls = "".join(f'<g transform="rotate({i * 30}) translate(0 -292)">{c(47)}<path d="M-27 -14A30 30 0 0 1 4 -30"/></g>' for i in range(12))
-    return f'<div class="rings" aria-hidden="true"><svg viewBox="-500 -500 1000 1000">{c(420)}{c(408)}{c(345)}{c(239)}{c(176)}{c(164)}{axis}</svg><svg class="balls" viewBox="-500 -500 1000 1000">{balls}</svg></div>'
+BELT = '<svg class="strap" viewBox="-8 -8 172 90" aria-hidden="true"><path d="M37 -2.5H119A39.5 39.5 0 0 1 119 76.5H37A39.5 39.5 0 0 1 37 -2.5Z" pathLength="100"/><path class="run" d="M37 -2.5H119A39.5 39.5 0 0 1 119 76.5H37A39.5 39.5 0 0 1 37 -2.5Z" pathLength="100"/></svg>'
+
+
+def number(k, notes, src):
+    """A part number whose zeros are the part itself. Each group is a line of its own on a phone."""
+    z = f'<span class="z {k}"><span class="in-z">{part({"belt": "pulley"}.get(k, k), src)}</span></span>'
+    d = lambda x: "".join(f"<b>{c}</b>" for c in x)
+    groups = {"seal": [d("3") + z + "<b class=x>×</b>", d("52") + "<b class=x>×</b>", d("1") + z],
+              "bearing": [d("62"), z + d("4")],
+              "belt": [d("6PK"), d("12"), f'<span class="loop">{z}{z}{BELT}</span>'],
+              "filter": [d("W"), d("92") + z, d("/21")]}[k]
+    notes = dict(zip({"seal": [0, 1, 2], "bearing": [0, 1], "belt": [0, 1], "filter": [0, 2]}[k], notes))
+    full = {"seal": "30x52x10", "bearing": "6204", "belt": "6PK1200", "filter": "W 920/21"}[k]
+    return full, "".join(f'<span class="g"><span class="ln">{g}</span>' + (f'<small dir="auto">{e(notes[i])}</small>' if i in notes else "") + "</span>" for i, g in enumerate(groups))
 
 
 def view(l, preview=False):
     t = T[l]
     href = (lambda k: f"#{k}") if preview else (lambda k: ("./" if l == "fr" else "../") + T[k]["path"])
     aid = (lambda s: f"{s}-{l}") if preview else (lambda s: s)
-    f, b = t["f"], t["brands"]
+    src = (lambda n: f'data-n="{n}"') if preview else (lambda n: f'src="{"" if l == "fr" else "../"}img/{n}.webp"')
+    f, b, zt = t["f"], t["brands"], t["zero"]
     langs = "".join(f'<a href="{href(k)}" lang="{k}" hreflang="{k}" title="{T[k]["name"]}" aria-label="{T[k]["name"]}"{" aria-current=true" if k == l else ""}>{SHORT[k]}</a>' for k in LANGS)
     nav = "".join(f'<a href="#{aid(k)}">{e(v)}</a>' for k, v in t["nav"].items())
-    whole = lambda x: re.sub(r"[^\W\d_]+-[^\W\d_]+", r"<i>\g<0></i>", e(x))  # a word with a hyphen stays on one line
-    sheet = "".join(f"<div><dt>{e(a)}</dt><dd>{whole(x)}</dd></div>" for a, x in t["brief"]["rows"])
-    names = "".join(f"<span>{n}</span>" for _, ns in BRANDS for n in ns)
-    wall = "".join(f'<li><button type="button" data-brand="{k}" data-name="{n}"><b dir="ltr">{n}</b><span>{e(b["what"][n])}</span></button></li>' for k, ns in BRANDS for n in ns)
-    wall += f'<li class="other"><a href="#{aid("quote")}" data-ask="other"><b>{e(b["another"][0])}</b><span>{e(b["another"][1])}</span></a></li>'
-    rows = "".join(f'<article class="row">{icon(k)}<h3>{e(t["products"][k]["n"])}</h3><p>{e(t["products"][k]["t"])}</p><p class="by" dir="ltr">{", ".join(f"<span>{n}</span>" for n in dict(BRANDS)[k])}</p><a href="#{aid("quote")}" data-ask="{k}" aria-label="{e(t["ask"])}: {e(t["products"][k]["n"])}">{e(t["ask"])}</a></article>' for k in FAMILIES)
+    chaps = ""
+    for k, tone in zip(FAMILIES, ["light", "graphite", "blue", "black"]):
+        line, notes = zt["chap"][k]
+        full, num = number(k, notes, src)
+        names = "".join(f"<span>{n}</span>" for n in dict(BRANDS)[k])
+        chaps += f'''<section class="chap {k}" data-tone="{tone}" data-chap="{k}"{f' id="{aid("parts")}"' if k == "seal" else ""}><div class="stage"><div class="in">
+<div class="num" dir="ltr" role="img" aria-label="{e(zt["num"])} {full}">{num}</div>
+<div class="tell"><h2>{e(t["products"][k]["n"])}</h2><p>{e(line)}</p></div>
+<div class="with"><p dir="ltr">{names}</p><a href="#{aid("quote")}" data-ask="{k}" aria-label="{e(t["ask"])}: {e(t["products"][k]["n"])}">{e(t["ask"])}</a></div>
+</div></div></section>
+'''
+    names = "".join(f'<div><dt>{e(g)}</dt><dd dir="ltr">' + "".join(f'<button type="button" data-brand="{k}" data-name="{n}">{n}</button>' for n in ns) + "</dd></div>" for g, (k, ns) in zip(b["g"], BRANDS))
+    none = "".join(f'<li><p class="huge" style="--wn:{n}"><span class="z {k}"><span class="in-z">{part(k, src)}</span></span><span>{e(w)}</span></p><p class="why"><strong>{e(a)}.</strong> {e(x)}</p></li>' for k, (w, n), (a, x) in zip(["bearing", "filter", "pulley"], t["origin"]["z"], t["origin"]["s"]))
     fld = lambda k, cls, x="": f'<label class="{cls}">{e(f[k])}<input id="{aid("f-" + k)}" data-f="{k}" {x}></label>'
     hint = {k: f["refph"].format(x.replace("x", "×") if l == "ar" else x) for k, x in EXAMPLE.items()} | {"other": f["refother"]}
     opts = "".join(f'<option value="{k}" data-ph="{e(hint[k])}">{e(t["products"][k]["n"] if k in t["products"] else b["other"])}</option>' for k in [*FAMILIES, "other"])
@@ -97,30 +85,24 @@ def view(l, preview=False):
     data = json.dumps({**t["msg"], "qty": f["qty"]}, ensure_ascii=False).replace("<", "\\u003c")
     return f'''<div class="site" lang="{l}" dir="{t["dir"]}"{" hidden" if preview and l != "fr" else ""}>
 <a class="skip" href="#{aid("main")}">{e(t["skip"])}</a>
-<header class="top"><div class="in">
+<header class="top" data-tone="blue"><div class="in">
 <a class="logo" href="{href(l)}" aria-label="KARMEX">{LOGO}</a>
 <nav>{nav}</nav>
+<details class="menu"><summary>{e(zt["menu"])}</summary><div>{nav}</div></details>
 <div class="lang" role="group" aria-label="{e(t["langs"])}">{langs}</div>
 <a class="btn alt" href="#{aid("quote")}">{e(t["cta1"])}</a>
 </div></header>
 <main id="{aid("main")}">
-<section class="hero">{rings()}<div class="in">
-<div class="say"><h1>{e(t["h1"])}</h1><p class="lead">{e(t["lead"])}</p>
-<div class="acts"><a class="btn" href="#{aid("quote")}">{e(t["cta1"])}</a><a class="btn alt" href="#{aid("brands")}">{e(t["cta2"])}</a></div></div>
-<div class="sheet"><h2>{e(t["brief"]["h"])}</h2><dl>{sheet}</dl><a class="chat" href="{CHAT}"><span>WhatsApp</span><b dir="ltr">+213 770 77 99 01</b></a></div>
-</div></section>
-<div class="strip" aria-hidden="true"><div class="in" dir="ltr">{names}</div></div>
-<section class="brands" id="{aid("brands")}"><div class="in"><div class="split"><h2>{e(b["h"])}</h2><p>{e(b["p"])}</p></div>
-<ul class="wall">{wall}</ul></div></section>
-<section class="products" id="{aid("products")}"><div class="in"><div class="split"><h2>{e(t["ph"])}</h2><p>{e(t["pl"])}</p></div>
-<div class="rows">{rows}</div></div></section>
-<section class="how"><div class="in"><h2>{e(t["how"])}</h2><ol>{"".join(f"<li>{e(x)}</li>" for x in t["steps"])}</ol></div></section>
-<section class="origin"><div class="in"><h2>{e(t["origin"]["h"])}</h2><dl>{"".join(f"<div><dt>{e(a)}</dt><dd>{e(x)}</dd></div>" for a, x in t["origin"]["s"])}</dl></div></section>
-<section class="company" id="{aid("company")}"><div class="in">
+<section class="hero" data-tone="blue"><div class="stage"><div class="scene"><div class="giant"><button type="button" class="z bearing spin-me" aria-label="{e(zt["spin"])}" title="{e(zt["spin"])}"><span class="in-z">{part("bearing", src)}</span><span class="bore"></span></button><span class="word" role="img" aria-label="{e(zt["say"])}">{e(zt["word"])}</span></div></div>
+<div class="in foot"><div><h1>{e(t["h1"])}</h1><p class="lead">{e(t["lead"])}</p><p class="aud">{e(t["aud"])}</p></div><a class="btn" href="#{aid("quote")}">{e(t["cta1"])}</a></div>
+<div class="in look"><p>{"".join(f"<span>{e(x)}</span> " for x in zt["look"])}</p></div></div></section>
+{chaps}<section class="brands" data-tone="light" id="{aid("brands")}"><div class="in"><div class="split"><h2>{e(b["h"])}</h2><p>{e(b["p"])}</p></div><dl>{names}</dl></div></section>
+<section class="none" data-tone="blue"><div class="in"><h2>{e(t["origin"]["h"])}</h2><ul>{none}</ul></div></section>
+<section class="company" data-tone="graphite" id="{aid("company")}"><div class="in">
 <div><h2>{e(t["ch"])}</h2>{"".join(f"<p>{e(p)}</p>" for p in t["cp"])}</div>
 <div class="maker"><h3>{e(t["sh"])}</h3><p>{e(t["sp"])}</p><a class="btn alt" href="mailto:karmex.kmx@gmail.com?subject=KARMEX">{e(t["sb"])}</a></div>
 </div></section>
-<section class="quote" id="{aid("quote")}"><div class="in">
+<section class="quote" data-tone="black" id="{aid("quote")}"><div class="in">
 <div class="head"><h2>{e(t["qh"])}</h2><p class="intro">{e(t["ql"])}</p></div>
 <div class="reach"><i class="spot" id="{aid("contact")}"></i><h3>{e(t["oh"])}</h3><dl>{reach}</dl></div>
 <div class="form">
@@ -145,10 +127,15 @@ FONTS = '''@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-d
 @font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-700-normal.woff2)}
 @font-face{font-family:"Inter";font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2)}
 @font-face{font-family:"Cairo";font-weight:200 1000;font-display:swap;src:url(fonts/cairo-arabic-wght-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Narrow Stand-in";src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold"),local("Arial");size-adjust:76%;ascent-override:131%;descent-override:26%;line-gap-override:0%}
 '''
+# The stand-in has the width of the real letters: the giant words keep their place while the font loads.
 # Cairo here only holds Arabic letters: Latin text inside Arabic falls through to the next family.
 CSS_SITE = FONTS + CSS.replace('--head:"Cairo",Arial', '--head:"Cairo","Barlow Semi Condensed",Arial')
 docs = ROOT / "docs"
+(docs / "img").mkdir(parents=True, exist_ok=True)
+for n in IMG:
+    shutil.copy(ROOT / f"src/img/{n}.webp", docs / "img")
 (docs / "style.css").write_text(CSS_SITE, "utf-8")
 (docs / "app.js").write_text(JS, "utf-8")
 (docs / "favicon.svg").write_text(LOGO_FILE.replace("<svg ", '<svg style="background:#080707" ', 1).replace('viewBox="0 0 2800 1252"', 'viewBox="-200 -1100 3200 3200"'), "utf-8")
@@ -172,6 +159,7 @@ urls = "".join(f"<url><loc>{BASE}{T[l]['path']}</loc></url>" for l in LANGS)
 (docs / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', "utf-8")
 (docs / "404.html").write_text('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KARMEX</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:18px;padding:24px;background:#080707;color:#F4F3F1;font:600 22px/1.4 "Arial Narrow",Arial,sans-serif}a{color:inherit}p{margin:0}</style></head><body>' + "".join(f'<p lang="{l}" dir="{T[l]["dir"]}">{e(T[l]["nf"]["h"])}. <a href="{BASE}{T[l]["path"]}">{e(T[l]["nf"]["b"])}</a></p>' for l in LANGS) + "</body></html>", "utf-8")
 
+CSS_PREVIEW = re.sub(r"url\((fonts/[^)]+)\)", lambda m: "url(data:font/woff2;base64," + base64.b64encode((docs / m[1]).read_bytes()).decode() + ")", CSS_SITE)
 SWITCH = '''
 { // preview only: the four languages live in one page
 const views=[...document.querySelectorAll('.site')];
@@ -179,9 +167,8 @@ const show=()=>{const h=location.hash.slice(1),v=views.find(x=>x.lang===h)||view
 addEventListener('hashchange',show);show();}'''
 (ROOT / "preview.html").write_text(f'''<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Site KARMEX BNT</title><meta name="claude:search" content="Company website for KARMEX, an automotive parts distributor in Algeria, in French, Arabic, English and German. Wholesaler layout: key facts sheet, 15 brands, four product families, how to order, and a price request that opens WhatsApp. Black, off-white and blue.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
-<style>{CSS}</style></head><body>
+<title>Site KARMEX Zéro</title><meta name="claude:search" content="Company website for KARMEX, an automotive parts distributor in Algeria, in French, Arabic, English and German. Scrolling story built on one idea, zero copies: in every part number the zero is the real part, an oil seal, a bearing, two pulleys with their belt, an oil filter. Price request that opens WhatsApp. Blue, black and off-white.">
+<style>{CSS_PREVIEW}</style></head><body>
 {SPRITE}{"".join(view(l, True) for l in LANGS)}
-<script>{JS}{SWITCH}</script></body></html>''', "utf-8")
+<script>{{const I={json.dumps(INLINE)};document.querySelectorAll("img[data-n]").forEach(i=>i.src=I[i.dataset.n])}}</script><script>{JS}{SWITCH}</script></body></html>''', "utf-8")
 print("ok")

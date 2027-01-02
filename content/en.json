@@ -7,17 +7,14 @@
  "skip": "Skip to content",
  "langs": "Language",
  "nav": {
+  "parts": "Parts",
   "brands": "Brands",
-  "products": "Products",
   "company": "Company",
   "contact": "Contact"
  },
  "h1": "Original auto parts imported from Europe",
  "lead": "KARMEX imports oil seals, bearings, belts and filters from European manufacturers for the trade in Algeria. Send a part number or the dimensions and we reply with a price.",
  "cta1": "Request a price",
- "cta2": "See the brands",
- "ph": "Four product families",
- "pl": "Each family with its brands. For any other part, send the number.",
  "ask": "Request a price",
  "products": {
   "seal": {
@@ -37,7 +34,7 @@
    "t": "Oil, air, cabin and fuel. Send the number on the old filter, or the vehicle and its engine."
   }
  },
- "qh": "Request a price",
+ "qh": "Which part are you missing?",
  "ql": "One part or a whole list: add your part numbers and the message writes itself.",
  "steps": [
   "You send the part number and quantity.",
@@ -108,6 +105,20 @@
     "Origin stated on the offer",
     "Brand, part number and country of manufacture are given before you order."
    ]
+  ],
+  "z": [
+   [
+    "Copies",
+    3.79
+   ],
+   [
+    "Plain boxes",
+    6.23
+   ],
+   [
+    "Surprises",
+    5.39
+   ]
   ]
  },
  "nf": {
@@ -125,57 +136,49 @@
    "Electrical, clutch, chassis"
   ],
   "other": "Other parts",
-  "note": "Brands are named to identify the parts and belong to their owners. KARMEX is an independent distributor.",
-  "what": {
-   "Corteco": "Oil seals, valve stem seals",
-   "Elring": "Engine and head gaskets",
-   "Victor Reinz": "Head gaskets, gasket sets",
-   "SKF": "Bearings, wheel bearing kits",
-   "SNR": "Wheel and gearbox bearings",
-   "NTN": "Ball and roller bearings",
-   "Fersa": "Tapered roller bearings",
-   "ContiTech": "Belts, timing belt kits",
-   "Gates": "Accessory and timing belts",
-   "Hutchinson": "Accessory belts, pulleys",
-   "MANN-FILTER": "Oil, air, cabin and fuel filters",
-   "UFI": "Oil, air, cabin and fuel filters",
-   "Valeo": "Clutch, electrical, wipers",
-   "AS-PL": "Starters, alternators and their parts",
-   "Meyle": "Steering and suspension"
-  },
-  "another": [
-   "Another brand?",
-   "Send the part number and we will check."
-  ]
+  "note": "Brands are named to identify the parts and belong to their owners. KARMEX is an independent distributor."
  },
- "how": "How to order",
- "brief": {
-  "h": "KARMEX at a glance",
-  "rows": [
-   [
-    "Based in",
-    "El Eulma, Sétif, Algeria"
+ "zero": {
+  "word": "Copies",
+  "say": "Zero copies",
+  "look": [
+   "Every part has a number.",
+   "Here, keep an eye on the zeros."
+  ],
+  "menu": "Menu",
+  "num": "Part number",
+  "spin": "Touch the bearing, it spins",
+  "chap": {
+   "seal": [
+    "It keeps the oil in and the dust out. All its life, without moving.",
+    [
+     "Shaft, mm",
+     "Housing, mm",
+     "Width, mm"
+    ]
    ],
-   [
-    "Customers",
-    "Automotive professionals"
+   "bearing": [
+    "It turns and turns. When it does its job well, nobody talks about it.",
+    [
+     "Series",
+     "Bore: 20 mm"
+    ]
    ],
-   [
-    "Parts",
-    "Oil seals, bearings, belts, filters"
+   "belt": [
+    "Six ribs, 1,200 millimetres, and the alternator relies on it.",
+    [
+     "Ribs, profile",
+     "Length, mm"
+    ]
    ],
-   [
-    "Origin",
-    "Europe first, always stated on the offer"
-   ],
-   [
-    "Prices",
-    "On request, by WhatsApp or email"
-   ],
-   [
-    "Delivery",
-    "Agreed with you when you order"
+   "filter": [
+    "It keeps the dirt to itself. That is why you change it.",
+    [
+     "Spin-on filter",
+     "The number is written on the can"
+    ]
    ]
-  ]
- }
+  }
+ },
+ "aud": "For the trade in Algeria"
 }
